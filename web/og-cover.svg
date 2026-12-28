@@ -16,8 +16,8 @@
   <text x="233" y="117" text-anchor="middle" fill="#1ED760" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="800" letter-spacing="2">DADOS ABERTOS • 2026</text>
   <text x="88" y="248" fill="#F4F4F5" font-family="system-ui, -apple-system, sans-serif" font-size="74" font-weight="900" letter-spacing="-2">Legislativo</text>
   <text x="88" y="334" fill="url(#accent)" font-family="system-ui, -apple-system, sans-serif" font-size="78" font-weight="900" letter-spacing="-2">Wrapped 2026.</text>
-  <text x="88" y="408" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="27" font-weight="500">Auditoria estatística da cota parlamentar, fornecedores</text>
+  <text x="88" y="408" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="27" font-weight="500">Consulta aberta da cota parlamentar, fornecedores</text>
   <text x="88" y="446" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="27" font-weight="500">e projetos de lei da Câmara e do Senado Federal.</text>
   <rect x="88" y="498" width="1024" height="2" fill="rgba(255,255,255,0.08)"/>
-  <text x="88" y="542" fill="#71717A" font-family="monospace" font-size="18" font-weight="700">100% DETERMINÍSTICO • CÂMARA DOS DEPUTADOS + SENADO FEDERAL</text>
+  <text x="88" y="542" fill="#71717A" font-family="monospace" font-size="18" font-weight="700">100% DADOS ABERTOS • CARÁTER INFORMATIVO • CÂMARA + SENADO</text>
 </svg>

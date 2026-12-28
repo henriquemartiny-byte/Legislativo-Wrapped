@@ -25,16 +25,19 @@ Todos os números do site são gerados de forma determinística pelo script [`pi
 
 ---
 
-## 2. Separação Rigorosa: Dado Oficial vs. Estimativa
+## 2. Somente Dados Oficiais (Zero Valores Estimados ou Inventados — V2.3)
 
-Para evitar qualquer contestação factual ou pedido de direito de resposta em lançamento independente:
+Após auditoria adversarial (Vogon Jurídico), **eliminamos 100% de valores estimados ou multiplicadores artificiais**:
 
 1. **Cota Parlamentar (CEAP / CEAPS):** **100% oficial.** Soma exata dos valores líquidos reembolsados constantes nos arquivos oficiais de despesas.
-   - *Nota técnica sobre o exercício 2026 na Câmara:* A base oficial da Câmara (`Ano-2026.csv.zip` e API v2) passou a exportar `vlrLiquido` com sinal negativo para despesas não-SIGEPA cujo `vlrDocumento > 0` (mantendo o módulo exato `vlrDocumento - vlrGlosa`), enquanto estornos reais de passagens SIGEPA trazem `vlrDocumento < 0`. O pipeline trata essa anomalia determinísticamente: contabiliza recibos reais com `vlrDocumento > 0` usando `abs(vlrLiquido)` e **abate os estornos/bilhetes cancelados (`vlrDocumento < 0`)** do total líquido do parlamentar e da rubrica de passagens aéreas, evitando inflar gastos com voos cancelados.
-2. **Subsídio Parlamentar (Salário Base):** **Referência legal oficial** fixada pelo Decreto Legislativo nº 172/2022 (atualização escalonada até R$ 46.366,19/mês brutos a partir de fev/2025, com 13º salário). Aplicado apenas a titulares em exercício no ano, sinalizado como *referência legal bruta*.
-3. **Auxílio-Moradia / Imóvel Funcional:** **NUNCA presumido.** Diferente da V1 (que aplicava fallback fixo de R$ 51.036 mesmo para parlamentares que não recebem auxílio ou usam imóvel funcional), a V2 **não injeta auxílio-moradia padrão** quando não há registro explícito — exibe `Não informado na base` ou apenas o valor oficial efetivamente reembolsado na rubrica correspondente.
-4. **Custo da Equipe de Gabinete (Verba de Gabinete):** Quando a base de RH fornece apenas a lista nominal de cargos sem folha individual consolidada, o valor é rotulado explicitamente como **Estimativa de Teto/Referência** (separado da CEAP oficial) e nunca somado sem aviso visual claro.
-5. **Titulares vs. Suplentes:** O filtro padrão isola **Titulares em Exercício** para que suplentes com poucos dias de mandato não distorçam médias per capita de estados ou partidos. O usuário pode alternar para `Com Suplentes` a qualquer momento.
+   - *Nota técnica sobre o exercício 2026 na Câmara:* A base oficial da Câmara (`Ano-2026.csv.zip` e API v2) passou a exportar `vlrLiquido` com sinal negativo para despesas não-SIGEPA cujo `vlrDocumento > 0` (mantendo o módulo exato `vlrDocumento - vlrGlosa`), enquanto estornos reais de passagens SIGEPA trazem `vlrDocumento < 0`. O pipeline trata essa anomalia determinísticamente: contabiliza recibos reais com `vlrDocumento > 0` usando `abs(vlrLiquido)` e **abate os estornos/bilhetes cancelados (`vlrDocumento < 0`)** do total líquido do parlamentar e da rubrica de passagens aéreas.
+   - *Contexto Regional (Teto por UF na Câmara):* A cota mensal oficial varia de **R$ 41.612,55/mês (DF)** a **R$ 58.474,70/mês (RR)** conforme o custo de passagens aéreas até Brasília. O site exibe o percentual frente à cota anual da UF (`12 × cota mensal`) para eliminar distorções regionais no ranking nacional.
+2. **Equipe de Gabinete (Sem Folha Inventada):** Exibimos apenas a **contagem oficial e relação nominal** de servidores lotados diretamente no gabinete — filtrando estritamente `codGrupo = 6` (*Secretário Parlamentar*, teto legal de 25 por gabinete na Câmara, excluindo CNEs de Mesa/Lideranças) e lotação direta `Gabinete do Senador(a)` no Senado. **Não multiplicamos cargos por salários médios estimados.**
+3. **Subsídio & Auxílio-Moradia:** Não exibimos nem presumimos folha salarial individual ou auxílio-moradia padrão (pois licenças sem vencimento, uso de imóvel funcional ou exercício parcial distorceriam valores fixos).
+4. **Projetos de Lei (Escopo Explícito):** Contabiliza exclusivamente `PL`, `PEC` e `PLP` protocolados como **primeiro autor** no exercício. Toda tela exibe o aviso de que a métrica **não inclui relatorias, emendas, coautorias, requerimentos ou atuação em comissões**, e que a separação entre *Leis Gerais* e *Datas/Títulos* é um filtro textual automático sem avaliação de mérito.
+5. **Filiação Partidária (Janela Partidária 2026):** Reflete a legenda vigente no cadastro oficial na data da coleta; despesas anteriores a eventual troca de partido permanecem vinculadas ao histórico do parlamentar.
+6. **Titulares vs. Suplentes:** O filtro padrão isola **Titulares em Exercício** para evitar que suplentes com poucos dias de mandato distorçam médias per capita.
+7. **Base Legal & Canal de Retificação:** Fundamentado na **Lei nº 12.527/2011 (LAI)**, na **LGPD (Art. 7º, § 3º — dados tornados manifestamente públicos pelo Poder Público)** e no **STF (RE 652.777)**. Solicitações de retificação podem ser abertas diretamente em `https://github.com/henriquemartiny-byte/Legislativo-Wrapped/issues/new`.
 
 ---
 

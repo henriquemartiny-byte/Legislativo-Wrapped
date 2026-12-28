@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legislativo Wrapped 2026 • Auditoria dos Gastos Públicos</title>
+  <title>Legislativo Wrapped 2026 • Dados Abertos da Câmara e do Senado</title>
   <meta name="description" content="Painel interativo e retrospectiva 100% informacional da cota parlamentar (CEAP/CEAPS), gabinetes, fornecedores e projetos de lei da Câmara dos Deputados e do Senado Federal." />
 
   <!-- Open Graph / Compartilhamento Social -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://legislativo-wrapped-web.vercel.app/wrapped.html" />
-  <meta property="og:title" content="Legislativo Wrapped 2026 • Retrospectiva dos Gastos Públicos" />
-  <meta property="og:description" content="Consulte quanto foi reembolsado ao seu deputado ou senador em 2026, principais fornecedores, maiores recibos oficiais e projetos de lei." />
+  <meta property="og:title" content="Legislativo Wrapped 2026 • Dados Abertos do Congresso" />
+  <meta property="og:description" content="Consulte os valores reembolsados pela cota parlamentar em 2026, principais fornecedores, maiores recibos oficiais e projetos de lei." />
   <meta property="og:image" content="https://legislativo-wrapped-web.vercel.app/og-cover.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Legislativo Wrapped 2026" />
-  <meta name="twitter:description" content="Auditoria aberta da Cota Parlamentar e Projetos de Lei (Câmara + Senado)." />
+  <meta name="twitter:description" content="Consulta aberta da Cota Parlamentar e Projetos de Lei (Câmara + Senado)." />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -213,15 +213,12 @@
     <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
       <!-- Linha 1: Abas Principais (Modo de Leitura) + Toggle Titulares -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/[0.08]">
-        <div role="tablist" aria-label="Modo de análise" class="inline-flex items-center gap-1 p-1 bg-[#0D0D12] rounded-xl border border-white/[0.08] overflow-x-auto max-w-full">
+        <div role="tablist" aria-label="Modo de consulta" class="inline-flex items-center gap-1 p-1 bg-[#0D0D12] rounded-xl border border-white/[0.08] overflow-x-auto max-w-full">
           <button role="tab" onclick="setModoCusto('cota')" id="btn-modo-cota" class="px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-bold whitespace-nowrap tap-btn cursor-pointer bg-[#34D399] text-[#0A0A0D]">
-            Cota Oficial (CEAP)
-          </button>
-          <button role="tab" onclick="setModoCusto('total')" id="btn-modo-total" class="px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap tap-btn cursor-pointer text-zinc-300 hover:text-white">
-            Custo Estimado
+            Cota Parlamentar (CEAP)
           </button>
           <button role="tab" onclick="setModoCusto('projetos')" id="btn-modo-projetos" class="px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap tap-btn cursor-pointer text-zinc-300 hover:text-white">
-            Projetos de Lei
+            Projetos de Lei (1º Autor)
           </button>
         </div>
 
@@ -287,10 +284,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-zinc-100 flex flex-wrap items-center gap-2">
-              <span>Ranking Per Capita por Partido</span>
+              <span>Média por Parlamentar por Partido</span>
               <span class="text-[11px] px-2 py-0.5 rounded bg-white/[0.08] text-zinc-300 mono" id="party-comp-scope-badge">Câmara</span>
             </h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Média por parlamentar no recorte — elimina distorção de tamanho de bancada.</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Normalizado pelo número de membros. Filiação conforme cadastro atual (despesas anteriores a eventual troca de legenda na janela partidária integram o histórico do parlamentar).</p>
           </div>
           <button onclick="togglePartyComparison()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white bg-white/[0.06] cursor-pointer">Fechar ✕</button>
         </div>
@@ -316,15 +313,16 @@
           <p class="text-xs text-zinc-400">Toque em qualquer parlamentar para abrir os Stories, ver os maiores recibos oficiais e baixar o card 9:16.</p>
         </div>
 
-        <!-- Controles de Ordenação (Mais gastaram vs Mais econômicos!) -->
+        <!-- Controles de Ordenação (100% neutros) -->
         <div class="flex flex-wrap items-center gap-2">
           <label for="sort-select" class="text-xs font-semibold text-zinc-400">Ordenar:</label>
           <select id="sort-select" onchange="setSort(this.value)" class="h-9 px-3 rounded-lg text-xs font-semibold bg-[#1A1A22] border border-white/[0.1] text-zinc-100 focus:outline-none focus:border-[#34D399] cursor-pointer">
-            <option value="valor_desc">Maior valor primeiro</option>
-            <option value="valor_asc">Menor valor (mais econômicos)</option>
+            <option value="valor_desc">Maior valor reembolsado</option>
+            <option value="valor_asc">Menor valor reembolsado</option>
+            <option value="pct_cota_desc">Maior % da cota estadual (Câmara)</option>
             <option value="maior_nota_desc">Maior recibo único</option>
             <option value="concentracao_desc">Maior concentração em 1 fornecedor</option>
-            <option value="assessores_desc">Mais assessores</option>
+            <option value="assessores_desc">Mais servidores em gabinete</option>
             <option value="nome_asc">Ordem alfabética (A–Z)</option>
           </select>
         </div>
@@ -353,6 +351,8 @@
       <p id="footer-meta-line" class="text-zinc-400">Consolidação Descritiva e Informacional • Dados Oficiais da Câmara dos Deputados e do Senado Federal</p>
       <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
         <button onclick="openMetodologiaModal()" class="text-[#34D399] hover:underline font-semibold cursor-pointer">Metodologia, Fontes &amp; Retificação</button>
+        <span class="text-zinc-600">•</span>
+        <a href="https://github.com/henriquemartiny-byte/Legislativo-Wrapped/issues/new" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Canal de Retificação (GitHub) ↗</a>
         <span class="text-zinc-600">•</span>
         <a href="https://dadosabertos.camara.leg.br/" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Dados Abertos Câmara ↗</a>
         <span class="text-zinc-600">•</span>
@@ -560,7 +560,7 @@
         if (params.get('casa') === 'senado') selectedCasa = 'Senado Federal';
         if (params.get('uf') && (DATA.ufs || []).includes(params.get('uf').toUpperCase())) selectedUF = params.get('uf').toUpperCase();
         if (params.get('partido')) selectedPartido = params.get('partido').toUpperCase();
-        if (['cota', 'total', 'projetos'].includes(params.get('modo'))) selectedModoCusto = params.get('modo');
+        if (['cota', 'projetos'].includes(params.get('modo'))) selectedModoCusto = params.get('modo');
         if (params.get('cond') === 'TODOS') selectedCondicao = 'TODOS';
 
         syncFilterControlsUI();
@@ -589,7 +589,7 @@
     function applyMeta() {
       const m = DATA.meta || {};
       const ano = m.ano || 2026;
-      document.title = `Legislativo Wrapped ${ano} • Auditoria dos Gastos Públicos`;
+      document.title = `Legislativo Wrapped ${ano} • Dados Abertos da Câmara e do Senado`;
       document.getElementById('nav-brand-title').textContent = `Legislativo Wrapped ${ano}`;
       document.getElementById('hero-year').textContent = String(ano);
       document.getElementById('hero-date-pill').textContent = `EXERCÍCIO ${ano} • ATUALIZADO EM ${m.gerado_em_br || ''}`;
@@ -640,7 +640,6 @@
       const tabAct = "px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-bold whitespace-nowrap tap-btn cursor-pointer bg-[#34D399] text-[#0A0A0D]";
       const tabInact = "px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap tap-btn cursor-pointer text-zinc-300 hover:text-white";
       document.getElementById('btn-modo-cota').className = selectedModoCusto === 'cota' ? tabAct : tabInact;
-      document.getElementById('btn-modo-total').className = selectedModoCusto === 'total' ? tabAct : tabInact;
       document.getElementById('btn-modo-projetos').className = selectedModoCusto === 'projetos' ? tabAct : tabInact;
 
       const cAct = "px-3 py-1.5 rounded-lg text-xs font-bold tap-btn cursor-pointer bg-white/[0.14] text-zinc-100";
@@ -669,14 +668,13 @@
         }
       });
 
-      // Atualiza opções do seletor de ordenação conforme o modo
       const sortSel = document.getElementById('sort-select');
       if (selectedModoCusto === 'projetos') {
-        sortSel.options[0].text = 'Mais PLs estruturantes';
-        sortSel.options[1].text = 'Menos PLs estruturantes';
+        sortSel.options[0].text = 'Mais PLs gerais (1º autor)';
+        sortSel.options[1].text = 'Menos PLs gerais (1º autor)';
       } else {
-        sortSel.options[0].text = 'Maior valor primeiro';
-        sortSel.options[1].text = 'Menor valor (mais econômicos)';
+        sortSel.options[0].text = 'Maior valor reembolsado';
+        sortSel.options[1].text = 'Menor valor reembolsado';
       }
 
       const hasCustomFilter = selectedUF !== 'BR' || selectedPartido !== 'TODOS' || selectedCondicao !== 'TITULAR' || selectedSort !== 'valor_desc';
@@ -771,7 +769,7 @@
         if (p.casa !== selectedCasa) return;
         if (selectedUF !== 'BR' && p.uf !== selectedUF) return;
         const sigla = p.partido || 'S/P';
-        const val = (selectedModoCusto === 'total') ? (p.custo_total_est || p.total) : p.total;
+        const val = p.total;
         if (!partyMap[sigla]) partyMap[sigla] = { partido: sigla, total: 0, parlamentares: 0, notas: 0 };
         partyMap[sigla].total += val;
         partyMap[sigla].parlamentares += 1;
@@ -828,7 +826,7 @@
 
     function getMetricValue(p) {
       if (selectedModoCusto === 'projetos') return (p.propostas && p.propostas.qtd_estruturantes) || 0;
-      return selectedModoCusto === 'total' ? (p.custo_total_est || p.total) : p.total;
+      return p.total;
     }
 
     function render() {
@@ -855,6 +853,7 @@
       // Lista ordenada para a tabela
       const filtered = [...baseFiltered].sort((a, b) => {
         if (selectedSort === 'valor_asc') return getMetricValue(a) - getMetricValue(b);
+        if (selectedSort === 'pct_cota_desc') return (b.pct_cota_ref || 0) - (a.pct_cota_ref || 0);
         if (selectedSort === 'maior_nota_desc') return (b.maior_nota || 0) - (a.maior_nota || 0);
         if (selectedSort === 'concentracao_desc') return (b.concentracao_top1_forn || 0) - (a.concentracao_top1_forn || 0);
         if (selectedSort === 'assessores_desc') return (b.qtd_assessores || 0) - (a.qtd_assessores || 0);
@@ -871,19 +870,23 @@
       document.getElementById('ranking-title-uf').textContent = `${selectedCasa === 'Senado Federal' ? 'Senado' : 'Câmara'} • ${titleScope}`;
       document.getElementById('table-count-badge').textContent = `${fmtInt(filtered.length)} parlamentares`;
 
-      const totalGasto = baseFiltered.reduce((acc, p) => acc + ((selectedModoCusto === 'total') ? (p.custo_total_est || p.total) : p.total), 0);
-      const totalCeapPure = baseFiltered.reduce((acc, p) => acc + (p.total || 0), 0);
+      const totalGasto = baseFiltered.reduce((acc, p) => acc + (p.total || 0), 0);
       const totalNotasRecorte = baseFiltered.reduce((acc, p) => acc + (p.notas || 0), 0);
-      const ticketMedioRecorte = totalNotasRecorte > 0 ? totalCeapPure / totalNotasRecorte : 0;
+      const ticketMedioRecorte = totalNotasRecorte > 0 ? totalGasto / totalNotasRecorte : 0;
       const totalAssessores = baseFiltered.reduce((acc, p) => acc + (p.qtd_assessores || 0), 0);
       const countParl = baseFiltered.length;
 
       const allCasa = DATA.parlamentares.filter(p => (selectedCondicao === 'TITULAR' ? p.is_titular : true) && p.casa === selectedCasa);
-      const totalCasa = allCasa.reduce((acc, p) => acc + ((selectedModoCusto === 'total') ? (p.custo_total_est || p.total) : p.total), 0);
+      const totalCasa = allCasa.reduce((acc, p) => acc + (p.total || 0), 0);
       const mediaGeralCasa = allCasa.length ? totalCasa / allCasa.length : 0;
       const mediaGasto = countParl ? totalGasto / countParl : 0;
       const diffPct = mediaGeralCasa > 0 ? ((mediaGasto - mediaGeralCasa) / mediaGeralCasa) * 100 : 0;
       const diffSign = diffPct >= 0 ? `+${diffPct.toFixed(1)}%` : `${diffPct.toFixed(1)}%`;
+
+      const cotaUfMes = (selectedCasa === 'Câmara dos Deputados' && selectedUF !== 'BR' && DATA.cotas_camara_uf) ? DATA.cotas_camara_uf[selectedUF] : 0;
+      const cotaUfNote = cotaUfMes > 0
+        ? `Cota oficial ${selectedUF}: ${fmtBRL(cotaUfMes)}/mês`
+        : (selectedCasa === 'Câmara dos Deputados' ? 'Teto varia por UF (R$ 41,6k–58,5k/mês)' : 'Valores oficiais da CEAPS');
 
       const partComp = document.getElementById('party-comparison-container');
       if (partComp && !partComp.classList.contains('hidden')) renderPartyComparison();
@@ -893,24 +896,24 @@
         <div class="surface-card p-4 rounded-xl">
           <div class="text-[11px] font-semibold text-zinc-400">Recorte</div>
           <div class="text-sm font-extrabold text-zinc-100 mt-1 truncate">${esc(selectedCasa === 'Senado Federal' ? 'Senado' : 'Câmara')} • ${esc(selectedUF === 'BR' ? 'Brasil' : selectedUF)}</div>
-          <div class="text-xs text-[#34D399] mono font-semibold mt-0.5 truncate">${esc(selectedPartido === 'TODOS' ? 'Todos os partidos' : selectedPartido)}</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5 truncate" title="${esc(cotaUfNote)}">${esc(cotaUfNote)}</div>
         </div>
         <div class="surface-card p-4 rounded-xl">
-          <div class="text-[11px] font-semibold text-zinc-400">${selectedModoCusto === 'total' ? 'Custo Estimado' : 'Cota Oficial (CEAP)'}</div>
+          <div class="text-[11px] font-semibold text-zinc-400">Cota Oficial Reembolsada</div>
           <div class="text-lg font-extrabold text-[#34D399] mono mt-1" title="${fmtBRL(totalGasto)}">${fmtBRLCompact(totalGasto)}</div>
           <div class="text-[11px] text-zinc-400 mono mt-0.5 truncate">${fmtBRL(totalGasto)}</div>
         </div>
         <div class="surface-card p-4 rounded-xl">
           <div class="text-[11px] font-semibold text-zinc-400">Média por Parlamentar</div>
           <div class="text-lg font-extrabold text-zinc-100 mono mt-1">${fmtBRL(mediaGasto)}</div>
-          <div class="text-[11px] font-semibold mt-0.5 ${selectedPartido !== 'TODOS' || selectedUF !== 'BR' ? (diffPct > 0 ? 'text-amber-300' : 'text-[#34D399]') : 'text-zinc-400'}">
+          <div class="text-[11px] font-semibold mt-0.5 text-zinc-400">
             ${selectedPartido !== 'TODOS' || selectedUF !== 'BR' ? `${diffSign} vs média da Casa` : `Média geral da Casa`}
           </div>
         </div>
         <div class="surface-card p-4 rounded-xl">
-          <div class="text-[11px] font-semibold text-zinc-400">Bancada &amp; Equipe</div>
+          <div class="text-[11px] font-semibold text-zinc-400">Bancada &amp; Gabinetes</div>
           <div class="text-lg font-extrabold text-zinc-100 mono mt-1">${fmtInt(countParl)} <span class="text-xs font-medium text-zinc-400">mandatos</span></div>
-          <div class="text-[11px] text-zinc-400 mono mt-0.5">${fmtInt(totalAssessores)} assessores ativos</div>
+          <div class="text-[11px] text-zinc-400 mono mt-0.5">${fmtInt(totalAssessores)} ${selectedCasa === 'Senado Federal' ? 'servidores em gabinete' : 'secretários parlam.'}</div>
         </div>
         <div class="surface-card p-4 rounded-xl col-span-2 lg:col-span-1">
           <div class="text-[11px] font-semibold text-zinc-400">Recibos Processados</div>
@@ -970,7 +973,7 @@
         <!-- CARD 1: Spotlight Amarelo Editorial -->
         <div onclick="openStoriesByKey('${esc(c.key)}')" class="spotlight-gold interactive-card rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#0B0B0E] text-[#F5DA55]">#1 Em Projetos Estruturantes</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#0B0B0E] text-[#F5DA55]">#1 Em PLs/PECs como 1º Autor</span>
             <span class="text-xs font-extrabold mono">Stories ↗</span>
           </div>
           <div class="flex items-center gap-4">
@@ -982,12 +985,13 @@
           </div>
           <div class="pt-4 border-t border-black/15 flex items-end justify-between gap-2">
             <div>
-              <div class="text-xs font-bold opacity-80">PLs e PECs estruturantes (${ano})</div>
+              <div class="text-xs font-bold opacity-80">PLs, PECs e PLPs gerais (${ano})</div>
               <div class="text-3xl font-extrabold mono tracking-tight">${fmtInt(cProp.qtd_estruturantes || 0)} projetos</div>
+              <div class="text-[11px] font-semibold opacity-75 mt-0.5">Apenas 1º signatário (não inclui coautorias/relatorias)</div>
             </div>
-            <div class="text-right text-xs font-bold">
-              <div>${cProp.pct_estruturante || 0}% estruturante</div>
-              <div class="opacity-75">${fmtInt(cProp.qtd_simbolicos || 0)} simbólicos</div>
+            <div class="text-right text-xs font-bold shrink-0">
+              <div>${cProp.pct_estruturante || 0}% gerais</div>
+              <div class="opacity-75">${fmtInt(cProp.qtd_simbolicos || 0)} datas/títulos</div>
             </div>
           </div>
         </div>
@@ -1011,22 +1015,22 @@
           </div>
         </div>
 
-        <!-- CARD 3: Termômetro Legislativo -->
+        <!-- CARD 3: Distribuição de Proposições -->
         <div onclick="openTermometroModal()" class="editorial-card interactive-card rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer border-t-2 border-t-[#34D399]">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#34D399]/15 text-[#34D399]">Termômetro Legislativo</span>
-            <span class="text-xs font-semibold text-zinc-400">Auditoria ↗</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#34D399]/15 text-[#34D399]">Perfil das Proposições</span>
+            <span class="text-xs font-semibold text-zinc-400">Ver filtro ↗</span>
           </div>
           <div>
-            <div class="text-3xl font-extrabold text-zinc-50 mono tracking-tight">${pctEstrut}% estruturantes</div>
-            <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Propostas que alteram leis, direitos e orçamento frente a datas comemorativas e homenagens.</p>
+            <div class="text-3xl font-extrabold text-zinc-50 mono tracking-tight">${pctEstrut}% leis gerais</div>
+            <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Separação automática por texto da ementa entre projetos gerais e datas comemorativas/títulos (não avalia mérito).</p>
           </div>
           <div class="pt-4 border-t border-white/[0.08] flex items-end justify-between">
             <div>
-              <div class="text-xs text-zinc-400">Total substantivo</div>
+              <div class="text-xs text-zinc-400">Demais PLs/PECs/PLPs</div>
               <div class="text-2xl sm:text-3xl font-extrabold text-[#34D399] mono">${fmtInt(totalEstrutRecorte)} PLs</div>
             </div>
-            <span class="px-3 py-1.5 rounded-lg bg-white/[0.08] text-zinc-100 text-xs font-bold">Comparar ↗</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.08] text-zinc-100 text-xs font-bold">Detalhar ↗</span>
           </div>
         </div>
 
@@ -1106,12 +1110,12 @@
           </div>
           <div class="pt-4 border-t border-black/15 flex items-end justify-between gap-3">
             <div>
-              <div class="text-xs font-bold opacity-80">${selectedModoCusto === 'total' ? `Custo Estimado (${ano})` : `Cota Oficial Reembolsada (${ano})`}</div>
-              <div class="text-2xl sm:text-3xl font-extrabold mono tracking-tight">${fmtBRL(selectedModoCusto === 'total' ? c.custo_total_est : c.total)}</div>
-              ${selectedModoCusto === 'total' ? `<div class="text-xs font-semibold opacity-80 mt-0.5">Cota: ${fmtBRL(c.total)} • Equipe est.: ${fmtBRL(c.custo_equipe_est)}</div>` : ''}
+              <div class="text-xs font-bold opacity-80">Cota Oficial Reembolsada (${ano})</div>
+              <div class="text-2xl sm:text-3xl font-extrabold mono tracking-tight">${fmtBRL(c.total)}</div>
+              ${c.pct_cota_ref ? `<div class="text-xs font-semibold opacity-80 mt-0.5">${c.pct_cota_ref}% da cota anual de ${esc(c.uf)} (${fmtBRL(c.cota_mensal_uf)}/mês)</div>` : ''}
             </div>
             <div class="text-right text-xs font-bold shrink-0">
-              <div>${fmtInt(c.qtd_assessores)} assessores</div>
+              <div>${fmtInt(c.qtd_assessores)} no gabinete</div>
               <div class="opacity-80">${fmtInt(c.notas)} recibos</div>
             </div>
           </div>
@@ -1272,9 +1276,9 @@
                   <th class="py-3 pr-3 w-10">#</th>
                   <th class="py-3 pr-4">Parlamentar</th>
                   <th class="py-3 pr-4">Partido / UF</th>
-                  <th class="py-3 pr-4 text-center">Assessores</th>
+                  <th class="py-3 pr-4 text-center">Gabinete</th>
                   <th class="py-3 pr-4 text-right">Maior Recibo</th>
-                  <th class="py-3 text-right w-56">${selectedModoCusto === 'total' ? 'Custo Estimado' : 'Cota Oficial (CEAP)'}</th>
+                  <th class="py-3 text-right w-56">Cota Oficial (CEAP/S)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.06]">
@@ -1302,7 +1306,8 @@
                       <td class="py-3.5 pr-4 text-right mono text-zinc-300 font-medium">${fmtBRL(p.maior_nota)}</td>
                       <td class="py-3.5 text-right">
                         <div class="mono font-extrabold text-sm text-[#34D399]">${fmtBRL(mainVal)}</div>
-                        <div class="w-full bg-white/[0.07] h-1 rounded-full overflow-hidden mt-1.5">
+                        ${p.pct_cota_ref ? `<div class="text-[11px] text-zinc-400 mono">${p.pct_cota_ref}% da cota ${esc(p.uf)}</div>` : ''}
+                        <div class="w-full bg-white/[0.07] h-1 rounded-full overflow-hidden mt-1">
                           <div class="bg-[#34D399]/80 h-full rounded-full ml-auto" style="width:${pctBar}%"></div>
                         </div>
                       </td>
@@ -1458,18 +1463,20 @@
             <div class="py-3 border-y border-black/15">
               <div class="text-xs font-bold uppercase opacity-75">Cota Parlamentar Oficial (${ano})</div>
               <div class="text-3xl sm:text-4xl font-extrabold mono tracking-tight mt-0.5">${fmtBRL(p.total)}</div>
-              <div class="text-xs font-bold opacity-80 mt-1">${fmtInt(p.notas)} recibos oficiais • #${p.posicao_nacional} no país</div>
+              <div class="text-xs font-bold opacity-80 mt-1">
+                ${fmtInt(p.notas)} recibos oficiais${p.pct_cota_ref ? ` • ${p.pct_cota_ref}% da cota ${esc(p.uf)}` : ` • #${p.posicao_nacional} no país`}
+              </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5 text-left">
               <div class="bg-black/10 p-3 rounded-xl">
-                <div class="text-[11px] font-bold opacity-80">Equipe (Est.)</div>
-                <div class="text-sm font-extrabold mono mt-0.5">${fmtBRL(p.custo_equipe_est)}</div>
-                <div class="text-[11px] opacity-80">${fmtInt(p.qtd_assessores)} assessores</div>
+                <div class="text-[11px] font-bold opacity-80">${p.casa === 'Senado Federal' ? 'Gabinete' : 'Secretários'}</div>
+                <div class="text-sm font-extrabold mono mt-0.5">${fmtInt(p.qtd_assessores)} ativos</div>
+                <div class="text-[11px] opacity-80">${p.casa === 'Senado Federal' ? 'Servidores lotados' : 'Limite legal: 25/gab.'}</div>
               </div>
               <div class="bg-black/10 p-3 rounded-xl">
-                <div class="text-[11px] font-bold opacity-80">Subsídio (Ref.)</div>
-                <div class="text-sm font-extrabold mono mt-0.5">${p.salario_ref_anual > 0 ? fmtBRL(p.salario_ref_anual) : 'Proporcional'}</div>
-                <div class="text-[11px] opacity-80">DL nº 172/2022</div>
+                <div class="text-[11px] font-bold opacity-80">${p.cota_mensal_uf ? `Cota ${esc(p.uf)}` : 'Média / Recibo'}</div>
+                <div class="text-sm font-extrabold mono mt-0.5">${p.cota_mensal_uf ? fmtBRL(p.cota_mensal_uf) : fmtBRL(p.ticket_medio)}</div>
+                <div class="text-[11px] opacity-80">${p.cota_mensal_uf ? 'Valor mensal da UF' : 'Ticket médio oficial'}</div>
               </div>
               <div class="bg-black/10 p-3 rounded-xl">
                 <div class="text-[11px] font-bold opacity-80">Maior Recibo</div>
@@ -1477,9 +1484,9 @@
                 <div class="text-[11px] opacity-80">${fmtInt(p.fornecedores_distintos)} fornecedores</div>
               </div>
               <div class="bg-black/10 p-3 rounded-xl">
-                <div class="text-[11px] font-bold opacity-80">Leis (${ano})</div>
-                <div class="text-sm font-extrabold mono mt-0.5">${fmtInt(p.propostas?.qtd_projetos_lei || 0)} PLs</div>
-                <div class="text-[11px] opacity-80">${p.propostas?.pct_estruturante || 0}% estrut.</div>
+                <div class="text-[11px] font-bold opacity-80">PLs (1º Autor)</div>
+                <div class="text-sm font-extrabold mono mt-0.5">${fmtInt(p.propostas?.qtd_projetos_lei || 0)} em ${ano}</div>
+                <div class="text-[11px] opacity-80">Não inclui relatorias</div>
               </div>
             </div>
           </div>
@@ -1491,8 +1498,8 @@
           <div class="space-y-3.5 my-auto text-left">
             <div class="text-center">
               <span class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#34D399] text-[#0A0A0D]">2. Equipe de Gabinete</span>
-              <h2 class="text-2xl font-extrabold tracking-tight mt-2">${fmtInt(p.qtd_assessores)} Assessores Ativos</h2>
-              <p class="text-xs text-zinc-300 mt-0.5">Folha estimada: <span class="font-bold text-[#34D399] mono">${fmtBRL(p.custo_equipe_est)}/ano</span></p>
+              <h2 class="text-2xl font-extrabold tracking-tight mt-2">${fmtInt(p.qtd_assessores)} ${p.casa === 'Senado Federal' ? 'Servidores no Gabinete' : 'Secretários Parlamentares'}</h2>
+              <p class="text-xs text-zinc-300 mt-0.5">${p.casa === 'Senado Federal' ? 'Lotação ativa direta no gabinete (sem valores estimados)' : 'Secretários Parlamentares ativos (teto legal: 25 por gabinete)'}</p>
             </div>
             <div class="space-y-1.5 max-h-80 overflow-y-auto pr-1">
               ${staff === null
@@ -1581,9 +1588,9 @@
         content.innerHTML = `
           <div class="space-y-3.5 my-auto text-left">
             <div class="text-center">
-              <span class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#34D399] text-[#0A0A0D]">5. DNA Legislativo • ${ano}</span>
-              <h2 class="text-2xl font-extrabold tracking-tight mt-2 text-white">${fmtInt(prop.qtd_projetos_lei || 0)} Projetos de Lei</h2>
-              <p class="text-xs text-zinc-300 mt-0.5">${prop.pct_estruturante || 0}% estruturantes (${fmtInt(prop.qtd_estruturantes || 0)} PLs/PECs • ${fmtInt(prop.qtd_simbolicos || 0)} simbólicos)</p>
+              <span class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#34D399] text-[#0A0A0D]">5. Proposições (${ano})</span>
+              <h2 class="text-2xl font-extrabold tracking-tight mt-2 text-white">${fmtInt(prop.qtd_projetos_lei || 0)} PLs/PECs como 1º Autor</h2>
+              <p class="text-[11px] text-zinc-300 mt-0.5">Apenas 1º signatário • não inclui relatorias, emendas ou coautorias</p>
             </div>
             <div class="p-3 rounded-xl bg-white/[0.06] border border-white/[0.08] space-y-1.5">
               <div class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Principais Bandeiras</div>
@@ -1695,10 +1702,10 @@
 
         y += 340;
         const rows = [
-          ['Equipe de Gabinete (Est.)', `${fmtBRL(p.custo_equipe_est)} (${fmtInt(p.qtd_assessores)} assessores)`],
-          ['Maior Recibo Único', `${fmtBRL(p.maior_nota)} (média ${fmtBRL(p.ticket_medio)}/nota)`],
-          [`Projetos de Lei (${ano})`, `${fmtInt(p.propostas?.qtd_projetos_lei || 0)} PLs (${p.propostas?.pct_estruturante || 0}% estruturantes)`],
-          ['Fornecedores Distintos', `${fmtInt(p.fornecedores_distintos)} empresas (${p.concentracao_top1_forn || 0}% no 1º)`],
+          [p.casa === 'Senado Federal' ? 'Servidores no Gabinete' : 'Secretários Parlamentares', `${fmtInt(p.qtd_assessores)} ativos (cadastro oficial)`],
+          [p.cota_mensal_uf ? `Cota Estadual Oficial (${p.uf})` : 'Média por Recibo', p.cota_mensal_uf ? `${fmtBRL(p.cota_mensal_uf)}/mês (${p.pct_cota_ref}% da cota anual)` : `${fmtBRL(p.ticket_medio)} por recibo`],
+          ['Maior Recibo Único', `${fmtBRL(p.maior_nota)} (${fmtInt(p.fornecedores_distintos)} fornecedores)`],
+          [`PLs/PECs como 1º Autor (${ano})`, `${fmtInt(p.propostas?.qtd_projetos_lei || 0)} (não inclui coautorias/relatorias)`],
         ];
         rows.forEach(([lbl, val]) => {
           ctx.fillStyle = boxBg;
@@ -1713,11 +1720,11 @@
           y += 165;
         });
       } else if (currentStoryStep === 2) {
-        ctx.font = '800 72px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`${fmtInt(p.qtd_assessores)} Assessores Ativos`, 100, y + 60);
-        ctx.font = '700 34px "JetBrains Mono", monospace';
+        ctx.font = '800 66px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${fmtInt(p.qtd_assessores)} Servidores no Gabinete`, 100, y + 60);
+        ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
         ctx.fillStyle = accent;
-        ctx.fillText(`Folha estimada: ${fmtBRL(p.custo_equipe_est)}/ano`, 100, y + 125);
+        ctx.fillText(p.casa === 'Senado Federal' ? 'Lotação oficial ativa no gabinete (Senado)' : 'Secretários Parlamentares ativos (teto legal: 25)', 100, y + 125);
         y += 190;
         const staff = (detail && detail.assessores) || [];
         staff.slice(0, 9).forEach((s, i) => {
@@ -1781,11 +1788,11 @@
         });
       } else {
         const pr = (detail && detail.propostas) || p.propostas || {};
-        ctx.font = '800 66px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`${fmtInt(pr.qtd_projetos_lei || 0)} Projetos de Lei`, 100, y + 60);
+        ctx.font = '800 62px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${fmtInt(pr.qtd_projetos_lei || 0)} PLs/PECs (1º Autor)`, 100, y + 60);
         ctx.fillStyle = accent;
-        ctx.font = '700 38px "JetBrains Mono", monospace';
-        ctx.fillText(`${pr.pct_estruturante || 0}% Estruturantes (${fmtInt(pr.qtd_estruturantes || 0)} PLs/PECs)`, 100, y + 130);
+        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Apenas 1º signatário em 2026 (não inclui relatorias ou coautorias)', 100, y + 125);
         y += 200;
         const leis = pr.top_projetos || (pr.top_projeto ? [pr.top_projeto] : []);
         leis.slice(0, 4).forEach(l => {
@@ -1858,7 +1865,7 @@
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-xs font-extrabold text-[#34D399] mono">${fmtBRL(selectedModoCusto === 'total' ? m.custo_total_est : m.total)}</div>
+                    <div class="text-xs font-extrabold text-[#34D399] mono">${fmtBRL(m.total)}</div>
                     <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-white/[0.12] text-zinc-100 text-[11px] font-bold group-hover:bg-[#34D399] group-hover:text-[#0A0A0D] transition">Stories ▶</span>
                   </div>
                 </div>
@@ -1908,7 +1915,7 @@
             <p class="text-xs text-[#34D399] mono font-semibold">${esc(regra.norma)}</p>
             <p class="text-xs text-zinc-300 leading-relaxed">${esc(regra.nota)}</p>
           </div>
-          ${nota.url ? `<a href="${esc(nota.url)}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl text-center text-xs font-extrabold bg-[#34D399] hover:bg-[#22C55E] text-[#0A0A0D] transition flex items-center justify-center gap-2">📄 Conferir Documento Oficial na Fonte Primária ↗</a>` : '<div class="text-xs text-zinc-400 text-center">Link direto da nota não fornecido pela API.</div>'}
+          ${nota.url ? `<a href="${esc(nota.url)}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl text-center text-xs font-extrabold bg-[#34D399] hover:bg-[#22C55E] text-[#0A0A0D] transition flex items-center justify-center gap-2">📄 ${nota.url_tipo === 'recibo' ? 'Conferir Nota Fiscal Digitalizada na Fonte Primária ↗' : 'Consultar Despesas Oficiais no Portal da Casa ↗'}</a>` : '<div class="text-xs text-zinc-400 text-center">Consulte o extrato diretamente no portal de dados abertos da Casa.</div>'}
         </div>
       `;
       document.getElementById('modal-nota').classList.remove('hidden');
@@ -1994,24 +2001,24 @@
       document.getElementById('modal-detail-body').innerHTML = `
         <div class="space-y-5">
           <div class="border-b border-white/[0.08] pb-4 pr-10">
-            <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase bg-[#34D399]/20 text-[#34D399]">Qualidade Legislativa</span>
-            <h3 class="text-2xl font-extrabold text-zinc-50 mt-2">Estruturante vs. Simbólico</h3>
-            <p class="text-xs text-zinc-400 mt-1">${esc(currentScopeTitle)}</p>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase bg-[#34D399]/20 text-[#34D399]">Filtro Textual Automático</span>
+            <h3 class="text-2xl font-extrabold text-zinc-50 mt-2">Leis Gerais vs. Datas e Homenagens</h3>
+            <p class="text-xs text-zinc-400 mt-1">${esc(currentScopeTitle)} • Separação descritiva por palavras-chave na ementa (não avalia mérito legislativo)</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="p-4 rounded-xl bg-[#34D399]/10 border border-[#34D399]/25">
-              <div class="text-xs font-bold text-[#34D399]">🏛️ Estruturantes</div>
+              <div class="text-xs font-bold text-[#34D399]">🏛️ Demais Projetos (PL/PEC/PLP)</div>
               <div class="text-3xl font-extrabold text-zinc-50 mono mt-1">${currentPctEstrut}%</div>
-              <div class="text-xs text-zinc-300 mt-0.5">${fmtInt(totalEstrut)} PLs, PECs e PLPs substantivos</div>
+              <div class="text-xs text-zinc-300 mt-0.5">${fmtInt(totalEstrut)} proposições como 1º signatário</div>
             </div>
             <div class="p-4 rounded-xl bg-amber-400/10 border border-amber-400/25">
-              <div class="text-xs font-bold text-amber-300">🎗️ Simbólicos / Honrarias</div>
+              <div class="text-xs font-bold text-amber-300">🗓️ Datas Comemorativas e Títulos</div>
               <div class="text-3xl font-extrabold text-zinc-50 mono mt-1">${pctSimb}%</div>
-              <div class="text-xs text-zinc-300 mt-0.5">${fmtInt(totalSimb)} datas comemorativas e homenagens</div>
+              <div class="text-xs text-zinc-300 mt-0.5">${fmtInt(totalSimb)} datas nacionais, títulos e denominações</div>
             </div>
           </div>
           <div class="space-y-2">
-            <h4 class="text-xs font-bold text-[#34D399] uppercase">Destaques ≥ 95% Estruturantes (mín. 3 PLs)</h4>
+            <h4 class="text-xs font-bold text-[#34D399] uppercase">Parlamentares com ≥ 95% de Projetos Gerais (mín. 3 PLs como 1º autor)</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
               ${topEstrut.map(p => `
                 <div onclick="closeModal('modal-detail'); openStoriesByKey('${esc(p.key)}')" class="p-3 rounded-xl bg-[#1A1A22] hover:bg-[#23232E] border border-white/[0.07] flex items-center justify-between text-xs cursor-pointer transition">
@@ -2133,21 +2140,24 @@
             </ul>
           </div>
           <div class="space-y-2">
-            <h4 class="font-bold text-zinc-100 uppercase text-xs">2. Dado Oficial vs. Estimativa</h4>
+            <h4 class="font-bold text-zinc-100 uppercase text-xs">2. Somente Dados Oficiais (Zero Valores Estimados)</h4>
             <ul class="list-disc pl-5 space-y-1">
-              <li><strong>Cota Parlamentar (CEAP/CEAPS):</strong> 100% soma líquida oficial das notas reembolsadas.</li>
-              <li><strong>Subsídio Base:</strong> referência legal bruta do Decreto Legislativo nº 172/2022 (titulares).</li>
-              <li><strong>Folha de Gabinete:</strong> estimativa calculada pela contagem nominal de assessores ativos × média de referência da Casa (sempre sinalizada como <em>Est.</em>).</li>
-              <li><strong>Auxílio-Moradia:</strong> nunca presumido — não atribuímos valores padrão sem registro oficial.</li>
+              <li><strong>Cota Parlamentar (CEAP/CEAPS):</strong> 100% soma líquida oficial dos reembolsos publicados. Na Câmara, o teto mensal varia por estado (de R$ 41.612,55 no DF a R$ 58.474,70 em RR) conforme o custo de passagens aéreas; o saldo não usado pode acumular ao longo do exercício.</li>
+              <li><strong>Equipe de Gabinete:</strong> exibimos apenas a lista nominal e contagem oficial (na Câmara, estritamente <em>Secretários Parlamentares</em>, teto de 25; no Senado, servidores lotados diretamente no gabinete). Não estimamos nem multiplicamos folhas salariais.</li>
+              <li><strong>Projetos de Lei:</strong> contabiliza apenas <code>PL</code>, <code>PEC</code> e <code>PLP</code> protocolados como <strong>primeiro autor</strong> em ${m.ano || 2026}. Não abrange relatorias, emendas, coautorias, requerimentos ou atuação em comissões.</li>
+              <li><strong>Filiação Partidária:</strong> reflete a sigla vigente no cadastro oficial na data da coleta (despesas anteriores a eventual troca na janela partidária permanecem vinculadas ao parlamentar).</li>
             </ul>
           </div>
           <div class="p-4 rounded-xl bg-[#38BDF8]/10 border border-[#38BDF8]/25 space-y-1.5">
-            <h4 class="font-bold text-[#7DD3FC] uppercase text-xs">3. Caráter Exclusivamente Informacional (Sem Juízo de Valor)</h4>
-            <p>Esta plataforma organiza e soma dados públicos abertos sem classificar qualquer despesa como irregular, suspeita ou atípica. A seção <strong>Maiores Recibos</strong> apenas ordena pagamentos individuais por valor nominal, exibindo como contexto a mediana e o percentil 99 (Top 1%) daquela categoria na respectiva Casa — lembrando que contratos mensais agrupados (ex.: aluguel de escritório ou comunicação) naturalmente têm valor superior a compras avulsas.</p>
+            <h4 class="font-bold text-[#7DD3FC] uppercase text-xs">3. Caráter Exclusivamente Informacional &amp; Base Legal</h4>
+            <p>Esta plataforma organiza dados públicos abertos sem juízo de valor ou acusação de irregularidade, amparada na <strong>Lei de Acesso à Informação (Lei nº 12.527/2011)</strong>, na <strong>LGPD (Art. 7º, § 3º — dados tornados manifestamente públicos pelo Poder Público)</strong> e no entendimento do <strong>STF (RE 652.777)</strong>. A seção <strong>Maiores Recibos</strong> apenas ordena pagamentos por valor nominal.</p>
           </div>
-          <div class="p-4 rounded-xl bg-[#1A1A22] border border-white/[0.08] space-y-1.5">
-            <h4 class="font-bold text-zinc-100 uppercase text-xs">4. Janela de 90 dias &amp; Retificação</h4>
-            <p>Parlamentares têm até 90 dias para protocolar recibos; dados de fim de exercício seguem em consolidação até março do ano seguinte. Qualquer divergência apontada contra a fonte oficial é auditada e reprocessada na próxima atualização.</p>
+          <div class="p-4 rounded-xl bg-[#1A1A22] border border-white/[0.08] space-y-2">
+            <h4 class="font-bold text-zinc-100 uppercase text-xs">4. Janela de 90 Dias &amp; Canal de Retificação</h4>
+            <p>Parlamentares têm até 90 dias para protocolar notas fiscais; dados de fim de exercício seguem em consolidação oficial até março do ano seguinte. Cidadãos, pesquisadores ou assessorias parlamentares podem reportar qualquer divergência frente ao portal oficial para verificação e reprocessamento imediato:</p>
+            <a href="https://github.com/henriquemartiny-byte/Legislativo-Wrapped/issues/new" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30 font-bold text-xs hover:bg-[#34D399]/25 transition">
+              📩 Abrir Solicitação de Retificação (GitHub Issues) ↗
+            </a>
           </div>
         </div>
       `;

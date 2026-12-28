@@ -48,13 +48,37 @@ PARL_DIR = DATA_DIR / "parl"
 BRT = timezone(timedelta(hours=-3))
 USER_AGENT = "LegislativoWrapped/2.0 (DadosAbertosCivicos)"
 
-# Referência legal do subsídio parlamentar (Decreto Legislativo nº 172/2022)
-# Vigente a partir de fev/2025: R$ 46.366,19/mês * 13 (12 meses + 13º) = R$ 602.760,47/ano (bruto)
-SUBSIDIO_ANUAL_REF = 602760.47
-
-# Estimativa conservadora média anual por cargo em comissão (apenas referência, marcada como estimativa)
-EST_SALARIO_MENSAL_CAMARA = 8500.0   # Média aproximada SP (verba de gabinete ~R$ 133k/mês p/ até 25 SPs)
-EST_SALARIO_MENSAL_SENADO = 11500.0  # Média aproximada AP/APJ/APS no Senado
+# Tabela oficial de cotas mensais da CEAP por UF (Câmara dos Deputados — Ato da Mesa nº 43/2009 e atualizações)
+# Valores variam conforme o custo das passagens aéreas entre a capital do estado e Brasília.
+COTA_MENSAL_CAMARA_UF: dict[str, float] = {
+    "RR": 58474.70,
+    "AC": 57359.87,
+    "RO": 56267.90,
+    "AM": 56151.46,
+    "AP": 55929.26,
+    "RN": 55198.09,
+    "CE": 54879.34,
+    "PA": 54624.17,
+    "MA": 54537.99,
+    "PB": 54402.48,
+    "PE": 53997.81,
+    "PI": 53195.84,
+    "AL": 53164.36,
+    "RS": 53086.78,
+    "MS": 52707.93,
+    "SE": 52248.86,
+    "SC": 51951.42,
+    "TO": 51525.80,
+    "MT": 51439.83,
+    "BA": 50965.29,
+    "PR": 50807.19,
+    "ES": 49160.15,
+    "SP": 48727.46,
+    "MG": 47645.91,
+    "RJ": 47267.41,
+    "GO": 46979.73,
+    "DF": 41612.55,
+}
 
 UFS_VALIDAS = {
     "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS",
@@ -319,28 +343,30 @@ def load_camara(ano: int, files: dict[str, Path]) -> tuple[list[dict[str, Any]],
             nome_to_dep_id[nn] = did
 
     assessores_by_dep: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    seen_ponto_dep: set[tuple[str, str]] = set()
     with open_csv_text(files["camara_func_csv"]) as f:
         reader = csv.DictReader(f, delimiter=";")
         for row in reader:
-            grupo = clean_str(row.get("grupo"))
             cod_grupo = clean_str(row.get("codGrupo"))
-            cargo = clean_str(row.get("cargo"))
-            # Secretários Parlamentares (codGrupo == 2 ou menção em grupo/cargo)
-            if cod_grupo != "2" and "secretario parlamentar" not in normalize_text(grupo + " " + cargo):
+            # Estritamente codGrupo == "6" (Secretário Parlamentar — limite legal 25 por gabinete).
+            # Exclui codGrupo == "2" (Cargo de Natureza Especial / Mesa / Lideranças) para não inflar o gabinete.
+            if cod_grupo != "6":
                 continue
             lotacao = clean_str(row.get("lotacao"))
             lot_norm = normalize_text(lotacao)
-            # Limpa prefixos comuns: "dep ", "deputado ", "gabinete dep ", "gab "
             lot_clean = re.sub(r"^(gabinete\s+do\s+deputado|gabinete\s+da\s+deputada|gabinete\s+dep|gab\s+dep|deputado|deputada|dep)\s+", "", lot_norm).strip()
             did = nome_to_dep_id.get(lot_clean)
             if not did:
-                # Fallback por substring se lotação tiver sufixo (ex: "fulano de tal - sp")
                 lot_head = re.split(r"\s*[-/]\s*", lotacao)[-1] if " - " in lotacao else lotacao
                 did = nome_to_dep_id.get(normalize_text(re.sub(r"^(DEP\.?|DEPUTAD[OA])\s+", "", lot_head, flags=re.IGNORECASE)))
             if did:
+                ponto = clean_str(row.get("ponto")) or normalize_text(row.get("nome", ""))
+                if (did, ponto) in seen_ponto_dep:
+                    continue
+                seen_ponto_dep.add((did, ponto))
                 assessores_by_dep[did].append({
                     "nome": clean_str(row.get("nome")).title(),
-                    "cargo": cargo or "Secretário Parlamentar",
+                    "cargo": clean_str(row.get("cargo")) or "Secretário Parlamentar",
                     "data_nomeacao": clean_str(row.get("dataNomeacao") or row.get("dataInicioHistorico")),
                 })
 
@@ -394,6 +420,9 @@ def load_camara(ano: int, files: dict[str, Path]) -> tuple[list[dict[str, Any]],
             cnpj = clean_str(row.get("txtCNPJCPF"))
             data_doc = clean_str(row.get("datEmissao"))[:10]
             url_doc = clean_str(row.get("urlDocumento"))
+            url_tipo = "recibo" if url_doc else "portal"
+            if not url_doc:
+                url_doc = f"https://www.camara.leg.br/deputados/{did}"
             partido_row = clean_str(row.get("sgPartido"))
 
             if did not in dep_map:
@@ -420,6 +449,7 @@ def load_camara(ano: int, files: dict[str, Path]) -> tuple[list[dict[str, Any]],
                 "valor": round(valor, 2),
                 "data": data_doc,
                 "url": url_doc,
+                "url_tipo": url_tipo,
             }
             despesas_by_dep[did].append(rec)
             all_despesas.append(rec)
@@ -572,6 +602,7 @@ def load_senado(ano: int, files: dict[str, Path]) -> tuple[list[dict[str, Any]],
 
     # --- Servidores Comissionados (Assessores de Gabinete) ---
     assessores_by_sen: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    seen_seq_sen: set[tuple[str, str]] = set()
     if files.get("senado_serv") and files["senado_serv"].exists():
         serv_data = json.loads(files["senado_serv"].read_text(encoding="utf-8"))
         for sv in serv_data:
@@ -579,10 +610,16 @@ def load_senado(ano: int, files: dict[str, Path]) -> tuple[list[dict[str, Any]],
                 continue
             lot = sv.get("lotacao") or {}
             lot_nome = clean_str(lot.get("nome"))
-            if "gabinete" not in normalize_text(lot_nome) and "senador" not in normalize_text(lot_nome):
+            lot_norm = normalize_text(lot_nome)
+            # Apenas lotação direta em gabinete de senador(a) — exclui lideranças/comissões/mesa
+            if not re.match(r"^gabinete\s+d[oa]\s+senador", lot_norm):
                 continue
             sid = match_senador_by_text(lot_nome)
             if sid:
+                seq = str(sv.get("sequencial") or normalize_text(sv.get("nome", "")))
+                if (sid, seq) in seen_seq_sen:
+                    continue
+                seen_seq_sen.add((sid, seq))
                 cargo_obj = sv.get("cargo") or {}
                 func_obj = sv.get("funcao") or {}
                 cargo_nome = clean_str(
@@ -794,6 +831,7 @@ def build_outputs(
                 "valor": val,
                 "data": d["data"],
                 "url": d["url"],
+                "url_tipo": d.get("url_tipo", "portal"),
                 "mediana_rubrica": st["mediana"],
                 "p99_rubrica": st["p99"],
                 "is_top1_pct": is_top1,
@@ -842,13 +880,13 @@ def build_outputs(
         pct_estrut = round((estruturantes / qtd_pl) * 100, 1) if qtd_pl > 0 else 0.0
         top_temas = [{"tema": t, "qtd": q} for t, q in tema_counter.most_common(5)]
 
-        # --- Assessores e estimativa transparente ---
+        # --- Assessores oficiais (sem folha inventada) & Teto regional CEAP ---
         assessores_list = sorted(p.get("assessores_raw", []), key=lambda x: x["nome"])
         qtd_assessores = len(assessores_list)
-        est_mensal = EST_SALARIO_MENSAL_CAMARA if casa == "Câmara dos Deputados" else EST_SALARIO_MENSAL_SENADO
-        custo_equipe_est = round(qtd_assessores * est_mensal * 13.0, 2) if qtd_assessores > 0 else 0.0
-        salario_ref = SUBSIDIO_ANUAL_REF if p["is_titular"] else 0.0
-        custo_total_est = round(total + custo_equipe_est + salario_ref, 2)
+
+        cota_mensal_uf = COTA_MENSAL_CAMARA_UF.get(p["uf"], 0.0) if casa == "Câmara dos Deputados" else 0.0
+        cota_anual_ref = round(cota_mensal_uf * 12.0, 2) if cota_mensal_uf > 0 else 0.0
+        pct_cota_ref = round((total / cota_anual_ref) * 100.0, 1) if cota_anual_ref > 0 else None
 
         rubricas_clean = {k: round(v, 2) for k, v in sorted(rubrica_totals.items(), key=lambda kv: kv[1], reverse=True) if v > 0}
 
@@ -863,9 +901,9 @@ def build_outputs(
             "condicao": p["condicao"],
             "foto": p["foto"],
             "total": total,
-            "salario_ref_anual": salario_ref,
-            "custo_equipe_est": custo_equipe_est,
-            "custo_total_est": custo_total_est,
+            "cota_mensal_uf": cota_mensal_uf,
+            "cota_anual_ref": cota_anual_ref,
+            "pct_cota_ref": pct_cota_ref,
             "qtd_assessores": qtd_assessores,
             "notas": qtd_notas,
             "fornecedores_distintos": len(forn_map),
@@ -939,6 +977,7 @@ def build_outputs(
             "aviso_consolidacao": f"Exercício {ano} • Parlamentares têm até 90 dias para protocolar notas de fim de ano (consolidação oficial até mar/{ano + 1}).",
         },
         "ufs": ufs_presentes,
+        "cotas_camara_uf": COTA_MENSAL_CAMARA_UF,
         "regras": REGRAS_LEGAIS,
         "parlamentares": summary_parls,
     }
