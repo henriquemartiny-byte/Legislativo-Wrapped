@@ -38,24 +38,18 @@ Para evitar qualquer contestação factual ou pedido de direito de resposta em l
 
 ---
 
-## 3. Critério Estatístico de Notas Fora do Padrão (Atipicidade ≠ Irregularidade)
+## 3. Política Editorial: 100% Informacional e Sem Juízo de Valor
 
-Uma nota fiscal marcada como **estatisticamente atípica** **NÃO significa irregularidade, fraude ou ilegalidade**. Significa exclusivamente que seu valor se distancia da distribuição típica de recibos naquela mesma **Casa** e **rubrica**.
+Diferente de ferramentas que rotulam recibos como "atípicos", "anômalos" ou "fora da curva" — o que gera falsos positivos frequentes em rubricas heterogêneas (como aluguel mensal de escritório misturado com conta de internet, ou locação mensal de veículo misturada com alimentação) —, o **Legislativo Wrapped V2.2 adota postura estritamente descritiva e informacional**:
 
-### Fórmula Determinística (V2 — Sem Contradição)
-Para cada par `(Casa, Rubrica)` com pelo menos 10 notas válidas no exercício:
-- Calcula-se a **mediana** ($M$), a **média** ($\mu$) e o **desvio-padrão** ($\sigma$).
-- Para cada recibo de valor $v > 0$:
-  - `multiplo = v / M` (quantas vezes acima do valor mediano da mesma rubrica na mesma Casa).
-  - `z_score = (v - mu) / sigma` (desvios-padrão acima da média da mesma rubrica na mesma Casa).
-- Uma nota entra no destaque de **Atipicidade Estatística** quando cumpre **rigorosamente** um critério declarado e transparente:
-  - **Critério Primário (`Z-Score ≥ 3.0`):** desvio extremo em relação à média nacional da rubrica naquela Casa; **OU**
-  - **Critério Secundário (`Múltiplo ≥ 5x a mediana` e valor ≥ R$ 2.000):** recibo muito acima do valor típico da categoria.
-- Na interface, cada nota exibe uma **tag explícita** do critério acionado (`Z-Score ≥ 3` ou `≥ 5x mediana`), eliminando a contradição da V1.
+- **Zero classificação de anomalia/irregularidade:** nenhuma nota fiscal é marcada como suspeita, atípica ou fora do padrão.
+- **Seção "Maiores Recibos do Ano":** lista os maiores pagamentos individuais de cada mandato ordenados puramente por valor nominal oficial, com fornecedor, CNPJ, data, rubrica e link direto para o documento na fonte primária.
+- **Contexto descritivo (Mediana e Percentil 99):** no detalhe do recibo, exibimos apenas referências neutras da distribuição daquela rubrica na mesma Casa — a **mediana** ($M$) e o **percentil 99 (`P99`, Top 1%)** — acompanhadas de explicação explícita de que contratos mensais agrupados naturalmente possuem valor superior a compras avulsas.
+- **Concentração de Fornecedor:** informa o percentual da cota destinado ao principal fornecedor do gabinete (dado aritmético puro).
 
 ### Enquadramento Regulamentar Separado por Casa
 - **Câmara dos Deputados:** cita exclusivamente o **Ato da Mesa nº 43/2009** e alterações (CEAP), mapeado por rubrica exata (`COMBUSTÍVEIS`, `DIVULGAÇÃO`, `PASSAGENS`, `LOCAÇÃO DE VEÍCULOS`, `CONSULTORIAS`, etc.).
-- **Senado Federal:** cita exclusivamente o **Ato da Comissão Diretora nº 3/2018** e alterações (CEAPS), respeitando o fato de que a rubrica `LOCOMOÇÃO, HOSPEDAGEM, ALIMENTAÇÃO, COMBUSTÍVEIS E LUBRIFICANTES` agrupa despesas distintas (nunca aplicando regras de teto de combustível da Câmara a hospedagens do Senado).
+- **Senado Federal:** cita exclusivamente o **Ato da Comissão Diretora nº 3/2018** e alterações (CEAPS), respeitando o fato de que a rubrica `LOCOMOÇÃO, HOSPEDAGEM, ALIMENTAÇÃO, COMBUSTÍVEIS E LUBRIFICANTES` agrupa despesas distintas.
 
 ---
 
@@ -69,7 +63,7 @@ A classificação de proposições (`PL`, `PEC`, `PLP`) usa heurística textual 
 
 ## 5. Checklist de Segurança Jurídica para Lançamento Independente
 
-- [x] **Zero juízo de valor ou acusação:** nenhum termo como *"corrupto"*, *"desvio"*, *"farra"*, *"ilegal"* ou *"superfaturado"*. Usar termos descritivos e estatísticos: *"maior volume reembolsado"*, *"acima da mediana da categoria"*, *"recibo estatisticamente atípico"*.
+- [x] **Zero juízo de valor ou acusação:** nenhum termo como *"corrupto"*, *"desvio"*, *"farra"*, *"ilegal"*, *"atípica"* ou *"fora da curva"*. Apenas termos factuais e descritivos: *"total líquido reembolsado"*, *"maiores recibos individuais"*, *"principal fornecedor"* e *"percentil 99 da categoria"*.
 - [x] **Link direto à fonte primária:** todo recibo e todo projeto de lei leva para a página oficial da Câmara ou do Senado onde o cidadão confere o documento original.
 - [x] **Sem uso indevido de marca de terceiros:** removida qualquer referência a `"Spotify"` ou `"Spotify Design System"` da interface pública.
 - [x] **Canal de Retificação visível:** modal de Metodologia informa como qualquer cidadão ou assessoria parlamentar pode reportar divergência de dados para reprocessamento imediato contra a fonte oficial.

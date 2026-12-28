@@ -103,18 +103,18 @@ REGRAS_LEGAIS = {
     "camara:geral": {
         "casa": "Câmara dos Deputados",
         "norma": "Ato da Mesa da Câmara nº 43/2009 — Regulamento da CEAP",
-        "nota": "A Cota para o Exercício da Atividade Parlamentar (CEAP) reembolsa despesas estritamente ligadas ao mandato. Uma nota fora da mediana indica desvio estatístico, não presunção de irregularidade.",
+        "nota": "A Cota para o Exercício da Atividade Parlamentar (CEAP) reembolsa despesas vinculadas ao mandato, mediante apresentação de documento fiscal com publicação aberta no portal da Câmara.",
     },
     # --- SENADO FEDERAL (Ato da Comissão Diretora nº 3/2018) ---
     "senado:divulgacao": {
         "casa": "Senado Federal",
         "norma": "Ato da Comissão Diretora do Senado nº 3/2018 — Divulgação da Atividade Parlamentar (CEAPS)",
-        "nota": "Cobre comunicação institucional e prestação de contas do mandato senatorial, vedada propaganda eleitoral. Valores acima da mediana indicam contratos de maior porte ou faturamento consolidado.",
+        "nota": "Cobre comunicação institucional e prestação de contas do mandato senatorial, vedada propaganda eleitoral. Valores maiores costumam refletir contratos mensais ou serviços consolidados.",
     },
     "senado:locomocao_hospedagem": {
         "casa": "Senado Federal",
         "norma": "Ato da Comissão Diretora do Senado nº 3/2018 — Locomoção, Hospedagem, Alimentação e Combustíveis (CEAPS)",
-        "nota": "No Senado, esta rubrica agrupa despesas distintas (locação de veículos, hospedagens, combustível e alimentação). Valores altos podem refletir contratos mensais de locação ou hospedagens prolongadas.",
+        "nota": "No Senado, esta rubrica agrupa despesas distintas (locação de veículos, hospedagens, combustível e alimentação). Recibos de maior valor costumam refletir contratos mensais de locação ou hospedagens prolongadas.",
     },
     "senado:passagens": {
         "casa": "Senado Federal",
@@ -134,7 +134,7 @@ REGRAS_LEGAIS = {
     "senado:geral": {
         "casa": "Senado Federal",
         "norma": "Ato da Comissão Diretora do Senado nº 3/2018 — Regulamento da CEAPS",
-        "nota": "A Cota para o Exercício da Atividade Parlamentar dos Senadores (CEAPS) reembolsa despesas vinculadas ao mandato. Atipicidade estatística não equivale a irregularidade.",
+        "nota": "A Cota para o Exercício da Atividade Parlamentar dos Senadores (CEAPS) reembolsa despesas vinculadas ao mandato, com prestação de contas pública no portal do Senado.",
     },
 }
 
@@ -700,26 +700,26 @@ def load_senado(ano: int, files: dict[str, Path]) -> tuple[list[dict[str, Any]],
 
 
 def compute_rubric_stats(all_despesas: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, float]]:
-    """Calcula mediana, média e desvio-padrão por (Casa, Rubrica) de forma 100% determinística."""
+    """Calcula mediana, média e percentil 99 (P99) por (Casa, Rubrica) de forma puramente descritiva."""
     buckets: dict[tuple[str, str], list[float]] = defaultdict(list)
     for d in all_despesas:
-        buckets[(d["casa"], d["rubrica"])].append(d["valor"])
+        if d["valor"] > 0:
+            buckets[(d["casa"], d["rubrica"])].append(d["valor"])
 
     stats: dict[tuple[str, str], dict[str, float]] = {}
     for key, vals in buckets.items():
-        if len(vals) < 10:
-            med = statistics.median(vals) if vals else 0.0
-            stats[key] = {"n": len(vals), "mediana": round(med, 2), "media": round(statistics.mean(vals), 2), "std": 0.0}
-        else:
-            med = statistics.median(vals)
-            mean = statistics.mean(vals)
-            std = statistics.stdev(vals)
-            stats[key] = {
-                "n": len(vals),
-                "mediana": round(med, 2),
-                "media": round(mean, 2),
-                "std": round(std, 2),
-            }
+        vals_sorted = sorted(vals)
+        n = len(vals_sorted)
+        med = statistics.median(vals_sorted) if n else 0.0
+        mean = statistics.mean(vals_sorted) if n else 0.0
+        p99_idx = min(n - 1, int(math.floor(0.99 * (n - 1)))) if n else 0
+        p99 = vals_sorted[p99_idx] if n else 0.0
+        stats[key] = {
+            "n": n,
+            "mediana": round(med, 2),
+            "media": round(mean, 2),
+            "p99": round(p99, 2),
+        }
     return stats
 
 
@@ -729,7 +729,7 @@ def build_outputs(
     despesas_by_key: dict[str, list[dict[str, Any]]],
     stats_map: dict[tuple[str, str], dict[str, float]],
 ) -> dict[str, Any]:
-    print("\n[3/4] Executando auditoria estatística e compilando JSONs otimizados...")
+    print("\n[3/4] Consolidando métricas descritivas e compilando JSONs otimizados...")
 
     PARL_DIR.mkdir(parents=True, exist_ok=True)
     # Limpa arquivos antigos de parlamentares antes de regravar
@@ -740,8 +740,7 @@ def build_outputs(
     detail_payloads: dict[str, dict[str, Any]] = {}
     total_notas_global = 0
     total_gasto_global = 0.0
-    total_z3_global = 0
-    total_atip_global = 0
+    total_top1_pct_global = 0
     max_data_doc = ""
 
     today_iso = datetime.now(BRT).strftime("%Y-%m-%d")
@@ -761,11 +760,8 @@ def build_outputs(
             rubrica_totals[d["rubrica"]] += d["valor"]
 
         forn_map: dict[str, dict[str, Any]] = {}
-        notas_atipicas: list[dict[str, Any]] = []
-        maior_nota_val = 0.0
-        maior_nota_rec: dict[str, Any] | None = None
-        outliers_z3 = 0
-        outliers_mediana = 0
+        recibos_fmt: list[dict[str, Any]] = []
+        qtd_top1_pct = 0
 
         for d in desps_pos:
             val = d["valor"]
@@ -773,7 +769,6 @@ def build_outputs(
             if d["data"] and d["data"] > max_data_doc and d["data"].startswith(str(ano)) and d["data"] <= today_iso:
                 max_data_doc = d["data"]
 
-            # Agrupa fornecedor (por CNPJ quando disponível, senão nome normalizado)
             fkey = d["cnpj"] or normalize_text(d["fornecedor"]) or "nao-informado"
             if fkey not in forn_map:
                 forn_map[fkey] = {
@@ -786,64 +781,37 @@ def build_outputs(
             forn_map[fkey]["total"] += val
             forn_map[fkey]["notas"] += 1
 
-            st = stats_map.get((casa, rub), {"mediana": 0.0, "media": 0.0, "std": 0.0, "n": 0})
-            med = st["mediana"]
-            std = st["std"]
-            media = st["media"]
-            multiplo = round(val / med, 1) if med > 0 else 1.0
-            z_score = round((val - media) / std, 2) if std > 0 else 0.0
+            st = stats_map.get((casa, rub), {"mediana": 0.0, "media": 0.0, "p99": 0.0, "n": 0})
+            is_top1 = st["n"] >= 50 and val >= st["p99"]
+            if is_top1:
+                qtd_top1_pct += 1
 
-            is_z3 = st["n"] >= 10 and z_score >= 3.0
-            is_med = st["n"] >= 10 and multiplo >= 5.0 and val >= 2000.0
+            recibos_fmt.append({
+                "rubrica": rub,
+                "regra_id": map_regra_id(casa, rub),
+                "fornecedor": d["fornecedor"],
+                "cnpj": d["cnpj"] or "Não informado",
+                "valor": val,
+                "data": d["data"],
+                "url": d["url"],
+                "mediana_rubrica": st["mediana"],
+                "p99_rubrica": st["p99"],
+                "is_top1_pct": is_top1,
+            })
 
-            if is_z3:
-                outliers_z3 += 1
-            elif is_med:
-                outliers_mediana += 1
+        total_top1_pct_global += qtd_top1_pct
 
-            if is_z3 or is_med:
-                criterio = "Z_SCORE" if is_z3 else "MULTIPLO_MEDIANA"
-                notas_atipicas.append({
-                    "rubrica": rub,
-                    "regra_id": map_regra_id(casa, rub),
-                    "fornecedor": d["fornecedor"],
-                    "cnpj": d["cnpj"] or "Não informado",
-                    "valor": val,
-                    "data": d["data"],
-                    "url": d["url"],
-                    "z_score": z_score,
-                    "multiplo": multiplo,
-                    "mediana": med,
-                    "criterio": criterio,
-                })
-
-            if val > maior_nota_val:
-                maior_nota_val = val
-                maior_nota_rec = {
-                    "rubrica": rub,
-                    "regra_id": map_regra_id(casa, rub),
-                    "fornecedor": d["fornecedor"],
-                    "cnpj": d["cnpj"] or "Não informado",
-                    "valor": val,
-                    "data": d["data"],
-                    "url": d["url"],
-                    "z_score": z_score,
-                    "multiplo": multiplo,
-                    "mediana": med,
-                    "criterio": "Z_SCORE" if is_z3 else ("MULTIPLO_MEDIANA" if is_med else "MAIOR_NOTA"),
-                }
-
-        outliers_total = outliers_z3 + outliers_mediana
-        total_z3_global += outliers_z3
-        total_atip_global += outliers_total
-
-        # Ordena fornecedores e notas atípicas
+        # Ordena fornecedores e recibos puramente pelo maior valor (sem juízo de valor)
         top_forn_full = sorted(forn_map.values(), key=lambda x: x["total"], reverse=True)
         for tf in top_forn_full:
             tf["total"] = round(tf["total"], 2)
             tf["share"] = round((tf["total"] / total) * 100, 1) if total > 0 else 0.0
 
-        notas_atipicas.sort(key=lambda x: (1 if x["criterio"] == "Z_SCORE" else 0, x["valor"]), reverse=True)
+        recibos_fmt.sort(key=lambda x: x["valor"], reverse=True)
+        maiores_recibos = recibos_fmt[:15]
+        maior_nota_rec = maiores_recibos[0] if maiores_recibos else None
+        maior_nota_val = maior_nota_rec["valor"] if maior_nota_rec else 0.0
+        concentracao_top1 = top_forn_full[0]["share"] if top_forn_full else 0.0
 
         # --- Proposições ---
         props_raw = p.get("propostas_raw", [])
@@ -869,7 +837,6 @@ def build_outputs(
                 "url": pr["url"],
             })
 
-        # Ordena projetos: estruturantes primeiro
         projetos_fmt.sort(key=lambda x: (0 if x["categoria"] == "ESTRUTURANTE" else 1, x["codigo"]))
         qtd_pl = len(props_raw)
         pct_estrut = round((estruturantes / qtd_pl) * 100, 1) if qtd_pl > 0 else 0.0
@@ -881,7 +848,6 @@ def build_outputs(
         est_mensal = EST_SALARIO_MENSAL_CAMARA if casa == "Câmara dos Deputados" else EST_SALARIO_MENSAL_SENADO
         custo_equipe_est = round(qtd_assessores * est_mensal * 13.0, 2) if qtd_assessores > 0 else 0.0
         salario_ref = SUBSIDIO_ANUAL_REF if p["is_titular"] else 0.0
-        # Zero auxílio-moradia presumido: apenas dados oficiais + estimativas claramente rotuladas
         custo_total_est = round(total + custo_equipe_est + salario_ref, 2)
 
         rubricas_clean = {k: round(v, 2) for k, v in sorted(rubrica_totals.items(), key=lambda kv: kv[1], reverse=True) if v > 0}
@@ -903,10 +869,10 @@ def build_outputs(
             "qtd_assessores": qtd_assessores,
             "notas": qtd_notas,
             "fornecedores_distintos": len(forn_map),
+            "concentracao_top1_forn": concentracao_top1,
             "maior_nota": round(maior_nota_val, 2),
             "maior_nota_obj": maior_nota_rec,
-            "outliers_z3": outliers_z3,
-            "outliers_total": outliers_total,
+            "qtd_top1_pct": qtd_top1_pct,
             "ticket_medio": round(total / qtd_notas, 2) if qtd_notas > 0 else 0.0,
             "rubricas": rubricas_clean,
             "top_fornecedores": top_forn_full[:3],
@@ -925,7 +891,7 @@ def build_outputs(
             "key": key,
             "assessores": assessores_list,
             "top_fornecedores": top_forn_full[:10],
-            "notas_atipicas": notas_atipicas[:30],
+            "maiores_recibos": maiores_recibos,
             "rubricas": rubricas_clean,
             "propostas": {
                 "qtd_projetos_lei": qtd_pl,
@@ -968,9 +934,8 @@ def build_outputs(
             "total_senado_titulares": sum(1 for p in sen_list if p["is_titular"]),
             "total_notas": total_notas_global,
             "total_gasto_ceap": round(total_gasto_global, 2),
-            "total_outliers_z3": total_z3_global,
-            "total_outliers_total": total_atip_global,
-            "criterio_atipica": "Z-Score ≥ 3.0 na rubrica/Casa OU valor ≥ 5x a mediana (mín. R$ 2.000)",
+            "total_top1_pct": total_top1_pct_global,
+            "descricao_metodo": "Consolidação descritiva e informacional de dados públicos oficiais, sem juízo de valor ou classificação de irregularidade.",
             "aviso_consolidacao": f"Exercício {ano} • Parlamentares têm até 90 dias para protocolar notas de fim de ano (consolidação oficial até mar/{ano + 1}).",
         },
         "ufs": ufs_presentes,
@@ -987,7 +952,7 @@ def build_outputs(
     print(f"  parl/*.json  : {len(detail_payloads)} arquivos (média {sum(f.stat().st_size for f in PARL_DIR.glob('*.json')) / max(1, len(detail_payloads)) / 1024:.1f} KB/parl)")
     print(f"  Parlamentares: {summary_doc['meta']['total_parlamentares']} ({summary_doc['meta']['total_titulares']} titulares)")
     print(f"  Notas CEAP/S : {total_notas_global:,} | Total: R$ {total_gasto_global:,.2f}")
-    print(f"  Outliers     : {total_z3_global:,} (Z>=3) | {total_atip_global:,} (total sinalizadas)")
+    print(f"  Top 1% (P99) : {total_top1_pct_global:,} recibos (apenas marcador descritivo)")
     print(f"  Última nota  : {max_data_doc}")
     return summary_doc["meta"]
 

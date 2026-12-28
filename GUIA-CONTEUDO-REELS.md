@@ -20,7 +20,7 @@
 | **1. Hook** | 00–04s | Slide 1 (Foto + Nome + Partido/UF + Total CEAP) | *"Você sabe quanto custou a cota parlamentar do deputado [Nome] em 2026? Eu puxei todas as notas oficiais da Câmara."* |
 | **2. O Número** | 04–12s | Slide 1 (Zoom no valor total + posição no ranking da Casa/UF) | *"Ao longo de 2026, foram R$ [Valor] reembolsados em [N] notas fiscais — [X]% acima/abaixo da média da bancada de [UF]."* |
 | **3. Para onde foi** | 12–22s | Slide 3 (Fornecedor Favorito + % da cota) | *"A empresa que mais recebeu recursos da cota dele foi [Fornecedor], somando R$ [Valor] em [N] recibos — [X]% de toda a cota do gabinete."* |
-| **4. O Recibo Fora da Curva** | 22–32s | Slide 4 + Modal da Nota (com link oficial) | *"Entre os recibos que mais fogem da mediana da categoria, aparece esta nota de R$ [Valor] em [Rubrica], [X] vezes acima do valor típico nacional."* |
+| **4. Maior Recibo Individual** | 22–32s | Slide 4 + Modal do Recibo (com link oficial) | *"Entre os maiores pagamentos individuais registrados em 2026 está este recibo de R$ [Valor] em [Rubrica] pago para [Fornecedor], publicado no portal oficial da Casa."* |
 | **5. DNA Legislativo + CTA** | 32–42s | Slide 5 (PLs + Estruturante vs Simbólico) | *"Na produção de leis, protocolou [N] projetos em 2026, sendo [X]% estruturantes. Quer ver o seu deputado? Link na bio e comenta o próximo nome."* |
 
 ---
@@ -28,7 +28,7 @@
 ## 3. Regras Editoriais de Ouro (Blindagem nos Vídeos)
 
 - **Mostre sempre os dois lados:** alterne vídeos de quem mais gastou com vídeos de quem menos gastou ou teve 100% de foco estruturante. Isso quebra viés partidário e aumenta compartilhamento entre bolhas diferentes.
-- **Nunca acuse:** diga *"nota estatisticamente acima da mediana da categoria"*, *"reembolso oficial registrado na Câmara"*, nunca *"gasto suspeito"* ou *"desvio"*.
+- **Nunca acuse ou rotule como "suspeito"/"atípico":** use apenas dados factuais — *"maior recibo individual registrado na Câmara em 2026"*, *"empresa que recebeu X% da cota do gabinete"*, *"reembolso oficial publicado na fonte aberta"*.
 - **Fixe a fonte na tela:** mantenha o rodapé do card exportado visível (`Dados Abertos Câmara/Senado • 2026`).
 - **Sequência de lançamento sugerida (Semana 1):**
   1. **Vídeo 1 (Abertura / Utilidade):** *"Criei o Wrapped do Congresso 2026 com todas as notas oficiais — veja como consultar o seu deputado em 10 segundos."*

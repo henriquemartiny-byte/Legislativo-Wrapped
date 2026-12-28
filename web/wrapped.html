@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Legislativo Wrapped 2026 • Auditoria dos Gastos Públicos</title>
-  <meta name="description" content="Retrospectiva interativa e auditoria estatística 100% determinística da cota parlamentar (CEAP/CEAPS), gabinetes e projetos de lei da Câmara dos Deputados e do Senado Federal." />
+  <meta name="description" content="Painel interativo e retrospectiva 100% informacional da cota parlamentar (CEAP/CEAPS), gabinetes, fornecedores e projetos de lei da Câmara dos Deputados e do Senado Federal." />
 
   <!-- Open Graph / Compartilhamento Social -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://legislativo-wrapped-web.vercel.app/wrapped.html" />
   <meta property="og:title" content="Legislativo Wrapped 2026 • Retrospectiva dos Gastos Públicos" />
-  <meta property="og:description" content="Consulte quanto gastou o seu deputado ou senador em 2026, principais fornecedores, notas fora do padrão estatístico e projetos de lei." />
+  <meta property="og:description" content="Consulte quanto foi reembolsado ao seu deputado ou senador em 2026, principais fornecedores, maiores recibos oficiais e projetos de lei." />
   <meta property="og:image" content="https://legislativo-wrapped-web.vercel.app/og-cover.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Legislativo Wrapped 2026" />
@@ -67,11 +67,11 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
-    /* Stories 9:16 — alto contraste sem vibração cromática */
+    /* Stories 9:16 — alto contraste e tom editorial neutro */
     .story-slide-1 { background: linear-gradient(160deg, #F5DA55 0%, #DFB71C 100%); color: #0B0B0E; }
     .story-slide-2 { background: linear-gradient(165deg, #111827 0%, #0F172A 60%, #1E293B 100%); color: #F8FAFC; }
     .story-slide-3 { background: linear-gradient(160deg, #2E1065 0%, #1E1B4B 65%, #131126 100%); color: #F8FAFC; }
-    .story-slide-4 { background: linear-gradient(160deg, #2A0E14 0%, #1B1014 60%, #121217 100%); color: #F8FAFC; }
+    .story-slide-4 { background: linear-gradient(160deg, #0C2340 0%, #111C30 60%, #0F172A 100%); color: #F8FAFC; }
     .story-slide-5 { background: linear-gradient(160deg, #06281E 0%, #0D1F2D 65%, #0F172A 100%); color: #F8FAFC; }
 
     .story-track { background: rgba(255, 255, 255, 0.22); }
@@ -156,7 +156,7 @@
         <span id="cutoff-banner-text">Carregando base oficial de dados abertos...</span>
       </div>
       <button onclick="openMetodologiaModal()" class="text-zinc-300 hover:text-[#34D399] font-medium underline underline-offset-2 cursor-pointer">
-        Atipicidade estatística ≠ irregularidade
+        Caráter exclusivamente informativo • Ver fontes
       </button>
     </div>
   </div>
@@ -313,7 +313,7 @@
             <span class="text-xs text-zinc-400 mono" id="table-count-badge"></span>
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-50 tracking-tight" id="ranking-title-uf">Bancada</h2>
-          <p class="text-xs text-zinc-400">Toque em qualquer parlamentar para abrir os Stories, ver notas atípicas e baixar o card 9:16.</p>
+          <p class="text-xs text-zinc-400">Toque em qualquer parlamentar para abrir os Stories, ver os maiores recibos oficiais e baixar o card 9:16.</p>
         </div>
 
         <!-- Controles de Ordenação (Mais gastaram vs Mais econômicos!) -->
@@ -322,7 +322,8 @@
           <select id="sort-select" onchange="setSort(this.value)" class="h-9 px-3 rounded-lg text-xs font-semibold bg-[#1A1A22] border border-white/[0.1] text-zinc-100 focus:outline-none focus:border-[#34D399] cursor-pointer">
             <option value="valor_desc">Maior valor primeiro</option>
             <option value="valor_asc">Menor valor (mais econômicos)</option>
-            <option value="atipicas_desc">Mais notas atípicas</option>
+            <option value="maior_nota_desc">Maior recibo único</option>
+            <option value="concentracao_desc">Maior concentração em 1 fornecedor</option>
             <option value="assessores_desc">Mais assessores</option>
             <option value="nome_asc">Ordem alfabética (A–Z)</option>
           </select>
@@ -349,7 +350,7 @@
     <!-- Rodapé -->
     <footer class="pt-8 border-t border-white/[0.08] text-center text-xs text-zinc-400 space-y-2.5 pb-12">
       <p class="font-bold text-zinc-200">LEGISLATIVO WRAPPED • PROJETO CÍVICO INDEPENDENTE DE DADOS ABERTOS</p>
-      <p id="footer-meta-line" class="text-zinc-400">Auditoria Estatística 100% Determinística • Dados Oficiais da Câmara dos Deputados e do Senado Federal</p>
+      <p id="footer-meta-line" class="text-zinc-400">Consolidação Descritiva e Informacional • Dados Oficiais da Câmara dos Deputados e do Senado Federal</p>
       <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
         <button onclick="openMetodologiaModal()" class="text-[#34D399] hover:underline font-semibold cursor-pointer">Metodologia, Fontes &amp; Retificação</button>
         <span class="text-zinc-600">•</span>
@@ -596,14 +597,14 @@
         `Última nota na base: ${m.ultima_nota_data || 'N/D'} • Reembolsos de fim de ano consolidam em até 90 dias (mar/${ano + 1}).`;
 
       document.getElementById('hero-subtitle').innerHTML = `
-        Auditoria aberta de <strong class="text-zinc-100 mono">${fmtInt(m.total_notas)}</strong> notas fiscais e
+        Consolidação aberta de <strong class="text-zinc-100 mono">${fmtInt(m.total_notas)}</strong> recibos oficiais e
         <strong class="text-[#34D399] mono">${fmtBRLCompact(m.total_gasto_ceap)}</strong> reembolsados em ${ano} a
         <strong class="text-zinc-100 mono">${fmtInt(m.total_parlamentares)}</strong> parlamentares.
-        Compare bancadas, médias per capita por partido, fornecedores e produção de leis.
+        Compare bancadas, médias per capita por partido, fornecedores e produção de leis — sem juízo de valor.
       `;
 
       document.getElementById('footer-meta-line').textContent =
-        `Auditoria Estatística Determinística • Exercício ${ano} • Extraído em ${m.gerado_em_br || ''}`;
+        `Consolidação Descritiva de Dados Abertos • Exercício ${ano} • Extraído em ${m.gerado_em_br || ''}`;
     }
 
     function initFilters() {
@@ -771,10 +772,10 @@
         if (selectedUF !== 'BR' && p.uf !== selectedUF) return;
         const sigla = p.partido || 'S/P';
         const val = (selectedModoCusto === 'total') ? (p.custo_total_est || p.total) : p.total;
-        if (!partyMap[sigla]) partyMap[sigla] = { partido: sigla, total: 0, parlamentares: 0, outliers: 0 };
+        if (!partyMap[sigla]) partyMap[sigla] = { partido: sigla, total: 0, parlamentares: 0, notas: 0 };
         partyMap[sigla].total += val;
         partyMap[sigla].parlamentares += 1;
-        partyMap[sigla].outliers += (p.outliers_total || 0);
+        partyMap[sigla].notas += (p.notas || 0);
       });
 
       const partyList = Object.values(partyMap)
@@ -791,7 +792,7 @@
               <th class="py-2.5 text-center">Bancada</th>
               <th class="py-2.5">Média / Parlamentar</th>
               <th class="py-2.5 hidden sm:table-cell">Total Partido</th>
-              <th class="py-2.5 text-center hidden md:table-cell">Atípicas</th>
+              <th class="py-2.5 text-center hidden md:table-cell">Recibos</th>
               <th class="py-2.5 pr-2 text-right">Ação</th>
             </tr>
           </thead>
@@ -811,7 +812,7 @@
                     </div>
                   </td>
                   <td class="py-2.5 mono text-zinc-300 hidden sm:table-cell">${fmtBRL(pt.total)}</td>
-                  <td class="py-2.5 text-center mono hidden md:table-cell ${pt.outliers > 0 ? 'text-[#FB7185] font-semibold' : 'text-zinc-500'}">${fmtInt(pt.outliers)}</td>
+                  <td class="py-2.5 text-center mono hidden md:table-cell text-zinc-300">${fmtInt(pt.notas)}</td>
                   <td class="py-2.5 pr-2 text-right">
                     <button onclick="setPartido('${esc(pt.partido)}'); togglePartyComparison();" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1A1A22] hover:bg-[#34D399] hover:text-[#0A0A0D] text-zinc-200 border border-white/[0.1] tap-btn cursor-pointer">
                       Filtrar
@@ -854,7 +855,8 @@
       // Lista ordenada para a tabela
       const filtered = [...baseFiltered].sort((a, b) => {
         if (selectedSort === 'valor_asc') return getMetricValue(a) - getMetricValue(b);
-        if (selectedSort === 'atipicas_desc') return (b.outliers_total || 0) - (a.outliers_total || 0);
+        if (selectedSort === 'maior_nota_desc') return (b.maior_nota || 0) - (a.maior_nota || 0);
+        if (selectedSort === 'concentracao_desc') return (b.concentracao_top1_forn || 0) - (a.concentracao_top1_forn || 0);
         if (selectedSort === 'assessores_desc') return (b.qtd_assessores || 0) - (a.qtd_assessores || 0);
         if (selectedSort === 'nome_asc') return a.nome.localeCompare(b.nome, 'pt-BR');
         return getMetricValue(b) - getMetricValue(a);
@@ -870,7 +872,9 @@
       document.getElementById('table-count-badge').textContent = `${fmtInt(filtered.length)} parlamentares`;
 
       const totalGasto = baseFiltered.reduce((acc, p) => acc + ((selectedModoCusto === 'total') ? (p.custo_total_est || p.total) : p.total), 0);
-      const totalOutliers = baseFiltered.reduce((acc, p) => acc + (p.outliers_total || 0), 0);
+      const totalCeapPure = baseFiltered.reduce((acc, p) => acc + (p.total || 0), 0);
+      const totalNotasRecorte = baseFiltered.reduce((acc, p) => acc + (p.notas || 0), 0);
+      const ticketMedioRecorte = totalNotasRecorte > 0 ? totalCeapPure / totalNotasRecorte : 0;
       const totalAssessores = baseFiltered.reduce((acc, p) => acc + (p.qtd_assessores || 0), 0);
       const countParl = baseFiltered.length;
 
@@ -909,9 +913,9 @@
           <div class="text-[11px] text-zinc-400 mono mt-0.5">${fmtInt(totalAssessores)} assessores ativos</div>
         </div>
         <div class="surface-card p-4 rounded-xl col-span-2 lg:col-span-1">
-          <div class="text-[11px] font-semibold text-zinc-400">Notas Fora da Curva</div>
-          <div class="text-lg font-extrabold text-[#FB7185] mono mt-1">${fmtInt(totalOutliers)} <span class="text-xs font-medium text-zinc-400">recibos</span></div>
-          <div class="text-[11px] text-zinc-400 mt-0.5">Z ≥ 3 ou ≥ 5x mediana</div>
+          <div class="text-[11px] font-semibold text-zinc-400">Recibos Processados</div>
+          <div class="text-lg font-extrabold text-[#38BDF8] mono mt-1">${fmtInt(totalNotasRecorte)} <span class="text-xs font-medium text-zinc-400">notas</span></div>
+          <div class="text-[11px] text-zinc-400 mono mt-0.5">Média: ${fmtBRL(ticketMedioRecorte)}/nota</div>
         </div>
       `;
 
@@ -1027,13 +1031,13 @@
         </div>
 
         <!-- CARD 4: Projeto Destaque -->
-        <div onclick="openProjetoDestaqueModal()" class="editorial-card interactive-card rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer border-t-2 border-t-[#FB7185]">
+        <div onclick="openProjetoDestaqueModal()" class="editorial-card interactive-card rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer border-t-2 border-t-[#38BDF8]">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#FB7185]/15 text-[#FDA4AF]">Projeto em Destaque</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#38BDF8]/15 text-[#7DD3FC]">Projeto em Destaque</span>
             <span class="text-xs font-semibold text-zinc-400">Ver ementa ↗</span>
           </div>
           <div class="space-y-2">
-            <div class="text-xs font-bold text-[#FDA4AF] mono">${esc(topLei.codigo)} • ${esc(c.nome)} (${esc(c.partido)}/${esc(c.uf)})</div>
+            <div class="text-xs font-bold text-[#7DD3FC] mono">${esc(topLei.codigo)} • ${esc(c.nome)} (${esc(c.partido)}/${esc(c.uf)})</div>
             <p class="text-sm font-medium text-zinc-200 line-clamp-3 leading-relaxed">${esc(topLei.ementa)}</p>
           </div>
           <div class="pt-4 border-t border-white/[0.08] flex items-end justify-between gap-2">
@@ -1076,7 +1080,7 @@
       const topRubric = Object.entries(rubricMap).sort((a, b) => b[1] - a[1])[0] || ['SEM REGISTROS', 0];
       const rubricShare = totalCeapRecorte > 0 ? ((topRubric[1] / totalCeapRecorte) * 100).toFixed(1) : '0.0';
 
-      const mNota = maiorNotaObj || { valor: c.maior_nota || 0, parlamentar: c.nome, fornecedor: f.nome, multiplo: 1, foto: c.foto, casa: c.casa };
+      const mNota = maiorNotaObj || { valor: c.maior_nota || 0, parlamentar: c.nome, fornecedor: f.nome, rubrica: '', foto: c.foto, casa: c.casa };
       const notaRegId = registerNota(mNota);
 
       currentTopSuppliers = topSuppliers;
@@ -1084,7 +1088,7 @@
       currentRubricMap = rubricMap;
 
       const cAv = avatarFallback(c.nome);
-      const mAv = avatarFallback(mNota.parlamentar, 'FB7185', '0A0A0D');
+      const mAv = avatarFallback(mNota.parlamentar, '38BDF8', '0A0A0D');
 
       document.getElementById('cards-container').innerHTML = `
         <!-- CARD 1: Spotlight Amarelo Editorial (#1 do Recorte) -->
@@ -1108,7 +1112,7 @@
             </div>
             <div class="text-right text-xs font-bold shrink-0">
               <div>${fmtInt(c.qtd_assessores)} assessores</div>
-              <div class="text-red-950">${fmtInt(c.outliers_total)} atípicas</div>
+              <div class="opacity-80">${fmtInt(c.notas)} recibos</div>
             </div>
           </div>
         </div>
@@ -1151,11 +1155,11 @@
           </div>
         </div>
 
-        <!-- CARD 4: Maior Recibo Único (Superfície Escura Limpa + Acento Coral) -->
-        <div onclick="openNotaById('${notaRegId}')" class="editorial-card interactive-card rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer border-t-2 border-t-[#FB7185]">
+        <!-- CARD 4: Maior Recibo Único (Superfície Escura Limpa + Acento Azul Informacional) -->
+        <div onclick="openNotaById('${notaRegId}')" class="editorial-card interactive-card rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer border-t-2 border-t-[#38BDF8]">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#FB7185]/15 text-[#FDA4AF]">Maior Recibo Único</span>
-            <span class="text-xs font-semibold text-zinc-400">Diagnóstico ↗</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#38BDF8]/15 text-[#7DD3FC]">Maior Recibo Único</span>
+            <span class="text-xs font-semibold text-zinc-400">Detalhes ↗</span>
           </div>
           <div class="flex items-center gap-3.5">
             <img src="${esc(mNota.foto || mAv)}" onerror="this.src='${mAv}'" class="w-12 h-12 rounded-full object-cover border border-white/20 shrink-0" alt="" />
@@ -1165,11 +1169,11 @@
             </div>
           </div>
           <div class="pt-4 border-t border-white/[0.08] flex items-end justify-between gap-2">
-            <div>
-              <div class="text-xs text-zinc-400">${mNota.multiplo || 1}x a mediana da rubrica</div>
-              <div class="text-2xl sm:text-3xl font-extrabold text-[#FDA4AF] mono">${fmtBRL(mNota.valor)}</div>
+            <div class="min-w-0">
+              <div class="text-xs text-zinc-400 truncate">${esc(mNota.rubrica || 'Recibo oficial registrado')}</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-[#7DD3FC] mono">${fmtBRL(mNota.valor)}</div>
             </div>
-            <span class="px-3 py-1.5 rounded-lg bg-[#FB7185]/15 text-[#FDA4AF] border border-[#FB7185]/30 text-xs font-bold shrink-0">Ver nota ↗</span>
+            <span class="px-3 py-1.5 rounded-lg bg-[#38BDF8]/15 text-[#7DD3FC] border border-[#38BDF8]/30 text-xs font-bold shrink-0">Ver recibo ↗</span>
           </div>
         </div>
       `;
@@ -1269,7 +1273,7 @@
                   <th class="py-3 pr-4">Parlamentar</th>
                   <th class="py-3 pr-4">Partido / UF</th>
                   <th class="py-3 pr-4 text-center">Assessores</th>
-                  <th class="py-3 pr-4 text-center">Atípicas</th>
+                  <th class="py-3 pr-4 text-right">Maior Recibo</th>
                   <th class="py-3 text-right w-56">${selectedModoCusto === 'total' ? 'Custo Estimado' : 'Cota Oficial (CEAP)'}</th>
                 </tr>
               </thead>
@@ -1286,7 +1290,7 @@
                           <img src="${esc(p.foto || av)}" loading="lazy" onerror="this.src='${av}'" class="w-9 h-9 rounded-full object-cover border border-white/15 shrink-0" alt="${esc(p.nome)}" />
                           <div class="min-w-0">
                             <div class="font-bold text-zinc-100 group-hover:text-[#34D399] transition truncate">${esc(p.nome)}</div>
-                            <div class="text-xs text-zinc-400 mono">${fmtInt(p.notas)} recibos • ${esc(p.condicao)}</div>
+                            <div class="text-xs text-zinc-400 mono">${fmtInt(p.notas)} recibos • ${fmtInt(p.fornecedores_distintos)} fornecedores</div>
                           </div>
                         </div>
                       </td>
@@ -1295,11 +1299,7 @@
                         <span class="text-zinc-400 ml-1.5 font-semibold text-xs">${esc(p.uf)}</span>
                       </td>
                       <td class="py-3.5 pr-4 text-center mono text-zinc-300 font-medium">${fmtInt(p.qtd_assessores)}</td>
-                      <td class="py-3.5 pr-4 text-center mono">
-                        ${p.outliers_total > 0
-                          ? `<span class="px-2 py-0.5 rounded bg-[#FB7185]/15 text-[#FDA4AF] font-bold text-xs">${fmtInt(p.outliers_total)}</span>`
-                          : `<span class="text-zinc-500">0</span>`}
-                      </td>
+                      <td class="py-3.5 pr-4 text-right mono text-zinc-300 font-medium">${fmtBRL(p.maior_nota)}</td>
                       <td class="py-3.5 text-right">
                         <div class="mono font-extrabold text-sm text-[#34D399]">${fmtBRL(mainVal)}</div>
                         <div class="w-full bg-white/[0.07] h-1 rounded-full overflow-hidden mt-1.5">
@@ -1332,7 +1332,7 @@
                     </div>
                     <div class="text-right shrink-0">
                       <div class="mono font-extrabold text-sm text-[#34D399]">${fmtBRL(mainVal)}</div>
-                      <div class="text-[11px] mono ${p.outliers_total > 0 ? 'text-[#FDA4AF]' : 'text-zinc-500'}">${fmtInt(p.outliers_total)} atípicas</div>
+                      <div class="text-[11px] mono text-zinc-400">Maior: ${fmtBRL(p.maior_nota)}</div>
                     </div>
                   </div>
                   <div class="w-full bg-white/[0.06] h-1 rounded-full overflow-hidden">
@@ -1472,9 +1472,9 @@
                 <div class="text-[11px] opacity-80">DL nº 172/2022</div>
               </div>
               <div class="bg-black/10 p-3 rounded-xl">
-                <div class="text-[11px] font-bold opacity-80">Notas Atípicas</div>
-                <div class="text-sm font-extrabold mono mt-0.5">${fmtInt(p.outliers_total)} recibos</div>
-                <div class="text-[11px] opacity-80">${fmtInt(p.outliers_z3)} com Z ≥ 3</div>
+                <div class="text-[11px] font-bold opacity-80">Maior Recibo</div>
+                <div class="text-sm font-extrabold mono mt-0.5">${fmtBRL(p.maior_nota)}</div>
+                <div class="text-[11px] opacity-80">${fmtInt(p.fornecedores_distintos)} fornecedores</div>
               </div>
               <div class="bg-black/10 p-3 rounded-xl">
                 <div class="text-[11px] font-bold opacity-80">Leis (${ano})</div>
@@ -1541,37 +1541,36 @@
           </div>
         `;
       } else if (currentStoryStep === 4) {
-        const atipicas = detail ? (detail.notas_atipicas || []) : null;
+        const recibos = detail ? (detail.maiores_recibos || []) : null;
         wrap.className = `${baseWrap} story-slide-4`;
         content.innerHTML = `
           <div class="space-y-3.5 my-auto">
             <div class="text-center">
-              <span class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#FB7185] text-[#0A0A0D]">4. Sinalização Estatística</span>
-              <h2 class="text-2xl font-extrabold tracking-tight mt-2 text-white">Recibos Fora da Curva</h2>
-              <p class="text-xs text-zinc-300 mt-1">${fmtInt(p.outliers_total)} sinalizados (${fmtInt(p.outliers_z3)} com Z ≥ 3 • critério estatístico, não acusação)</p>
+              <span class="inline-block px-3 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-[#38BDF8] text-[#0A0A0D]">4. Maiores Recibos • ${ano}</span>
+              <h2 class="text-2xl font-extrabold tracking-tight mt-2 text-white">Principais Pagamentos Únicos</h2>
+              <p class="text-xs text-zinc-300 mt-1">Ordenados puramente por valor nominal (caráter informativo)</p>
             </div>
             <div class="space-y-2 text-left max-h-72 overflow-y-auto pr-1">
-              ${atipicas === null
-                ? '<div class="text-xs text-zinc-300 text-center py-8">Carregando recibos...</div>'
-                : (atipicas.length > 0 ? atipicas.slice(0, 6).map(n => {
+              ${recibos === null
+                ? '<div class="text-xs text-zinc-300 text-center py-8">Carregando recibos oficiais...</div>'
+                : (recibos.length > 0 ? recibos.slice(0, 6).map((n, idx) => {
                     const nid = registerNota({ ...n, parlamentar: p.nome, casa: p.casa });
-                    const critLabel = n.criterio === 'Z_SCORE' ? `Z-Score ${n.z_score}` : `${n.multiplo}x mediana`;
                     return `
-                      <div onclick="openNotaById('${nid}')" class="p-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-[#FB7185]/30 cursor-pointer transition">
+                      <div onclick="openNotaById('${nid}')" class="p-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] cursor-pointer transition">
                         <div class="flex items-center justify-between text-xs font-bold gap-2">
-                          <span class="truncate text-zinc-100">${esc(n.fornecedor)}</span>
+                          <span class="truncate text-zinc-100">${idx + 1}. ${esc(n.fornecedor)}</span>
                           <span class="text-[#F5DA55] mono font-extrabold shrink-0">${fmtBRL(n.valor)}</span>
                         </div>
                         <div class="text-[11px] text-zinc-300 mt-0.5 truncate">${esc(n.rubrica)}</div>
-                        <div class="text-[11px] font-semibold text-[#FDA4AF] mt-1 flex items-center justify-between">
-                          <span class="mono">${esc(critLabel)}</span>
-                          <span class="underline">Ver nota ↗</span>
+                        <div class="text-[11px] text-zinc-400 mt-1 flex items-center justify-between gap-2">
+                          <span class="mono">${esc(n.data || 'Data N/D')}${n.is_top1_pct ? ' • <span class="text-[#7DD3FC] font-semibold">Top 1% da categoria</span>' : ''}</span>
+                          <span class="text-[#7DD3FC] font-semibold underline shrink-0">Ver recibo ↗</span>
                         </div>
                       </div>
                     `;
-                  }).join('') : '<div class="text-xs font-semibold text-zinc-200 text-center p-4 bg-white/[0.06] rounded-xl">Nenhum recibo atingiu o limiar estatístico (Z ≥ 3 ou ≥ 5x mediana) em ' + ano + '.</div>')}
+                  }).join('') : `<div class="text-xs font-semibold text-zinc-200 text-center p-4 bg-white/[0.06] rounded-xl">Nenhum recibo registrado em ${ano}.</div>`)}
             </div>
-            <p class="text-[11px] text-zinc-400 text-center">Toque em um recibo para abrir o documento oficial.</p>
+            <p class="text-[11px] text-zinc-400 text-center">Toque em qualquer item para ver a fonte oficial.</p>
           </div>
         `;
       } else {
@@ -1648,7 +1647,7 @@
         1: ['#F5DA55', '#DFB71C', '#0B0B0E', '#0B0B0E', 'rgba(0,0,0,0.11)'],
         2: ['#111827', '#1E293B', '#F8FAFC', '#34D399', 'rgba(255,255,255,0.08)'],
         3: ['#2E1065', '#131126', '#F8FAFC', '#34D399', 'rgba(255,255,255,0.09)'],
-        4: ['#2A0E14', '#121217', '#F8FAFC', '#F5DA55', 'rgba(255,255,255,0.08)'],
+        4: ['#0C2340', '#0F172A', '#F8FAFC', '#F5DA55', 'rgba(255,255,255,0.08)'],
         5: ['#06281E', '#0F172A', '#F8FAFC', '#34D399', 'rgba(255,255,255,0.08)'],
       };
       const [c1, c2, fg, accent, boxBg] = palettes[currentStoryStep] || palettes[1];
@@ -1697,9 +1696,9 @@
         y += 340;
         const rows = [
           ['Equipe de Gabinete (Est.)', `${fmtBRL(p.custo_equipe_est)} (${fmtInt(p.qtd_assessores)} assessores)`],
-          ['Recibos Estatisticamente Atípicos', `${fmtInt(p.outliers_total)} notas (${fmtInt(p.outliers_z3)} com Z ≥ 3)`],
+          ['Maior Recibo Único', `${fmtBRL(p.maior_nota)} (média ${fmtBRL(p.ticket_medio)}/nota)`],
           [`Projetos de Lei (${ano})`, `${fmtInt(p.propostas?.qtd_projetos_lei || 0)} PLs (${p.propostas?.pct_estruturante || 0}% estruturantes)`],
-          ['Fornecedores Distintos', `${fmtInt(p.fornecedores_distintos)} empresas/CPFs`],
+          ['Fornecedores Distintos', `${fmtInt(p.fornecedores_distintos)} empresas (${p.concentracao_top1_forn || 0}% no 1º)`],
         ];
         rows.forEach(([lbl, val]) => {
           ctx.fillStyle = boxBg;
@@ -1758,25 +1757,25 @@
         ctx.fillText(`${f.share || 0}% de toda a cota • ${fmtInt(f.notas || 0)} recibos`, 140, fy + 220);
       } else if (currentStoryStep === 4) {
         ctx.font = '800 62px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`${fmtInt(p.outliers_total)} Recibos Fora da Curva`, 100, y + 55);
+        ctx.fillText(`Maiores Recibos de ${ano}`, 100, y + 55);
         ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
         ctx.globalAlpha = 0.85;
-        ctx.fillText('Critério estatístico (Z ≥ 3 ou ≥ 5x mediana da rubrica)', 100, y + 108);
+        ctx.fillText('Pagamentos individuais ordenados por valor oficial', 100, y + 108);
         ctx.globalAlpha = 1;
         y += 170;
-        const atips = (detail && detail.notas_atipicas) || (p.maior_nota_obj ? [p.maior_nota_obj] : []);
-        atips.slice(0, 5).forEach(n => {
+        const recs = (detail && detail.maiores_recibos) || (p.maior_nota_obj ? [p.maior_nota_obj] : []);
+        recs.slice(0, 5).forEach((n, idx) => {
           ctx.fillStyle = boxBg;
           ctx.fillRect(100, y, W - 200, 175);
           ctx.fillStyle = accent;
           ctx.font = '800 44px "JetBrains Mono", monospace';
-          ctx.fillText(fmtBRL(n.valor), 135, y + 60);
+          ctx.fillText(`${idx + 1}. ${fmtBRL(n.valor)}`, 135, y + 60);
           ctx.fillStyle = fg;
           ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
           ctx.fillText((n.fornecedor || '').slice(0, 42), 135, y + 108);
           ctx.font = '600 24px "JetBrains Mono", monospace';
           ctx.globalAlpha = 0.85;
-          ctx.fillText(`${n.multiplo}x mediana • ${(n.rubrica || '').slice(0, 32)}`, 135, y + 148);
+          ctx.fillText(`${n.data || 'Data N/D'} • ${(n.rubrica || '').slice(0, 34)}`, 135, y + 148);
           ctx.globalAlpha = 1;
           y += 196;
         });
@@ -1809,7 +1808,7 @@
       ctx.font = '700 24px "JetBrains Mono", monospace';
       ctx.fillText(`FONTE: DADOS ABERTOS ${p.casa.toUpperCase()} • ${(DATA.meta?.gerado_em_br || '').toUpperCase()}`, 100, H - 145);
       ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Análise estatística independente (atipicidade ≠ irregularidade) • legislativo-wrapped-web.vercel.app', 100, H - 102);
+      ctx.fillText('Dados públicos abertos (caráter exclusivamente informativo) • legislativo-wrapped-web.vercel.app', 100, H - 102);
       ctx.globalAlpha = 1;
 
       const link = document.createElement('a');
@@ -1876,16 +1875,16 @@
       const regra = (DATA.regras && DATA.regras[nota.regra_id]) || {
         casa: nota.casa || 'Congresso Nacional',
         norma: 'Regulamento Oficial da Cota Parlamentar',
-        nota: 'Recibo reembolsado pela cota parlamentar oficial. Atipicidade estatística não presume irregularidade.'
+        nota: 'Recibo reembolsado pela cota parlamentar oficial, conforme publicado no portal de dados abertos.'
       };
-      const critBadge = nota.criterio === 'Z_SCORE'
-        ? `Z-SCORE ${nota.z_score} (≥ 3.0)`
-        : (nota.criterio === 'MULTIPLO_MEDIANA' ? `${nota.multiplo}x A MEDIANA (≥ 5x)` : 'MAIOR RECIBO DO RECORTE');
+      const tagTop1 = nota.is_top1_pct
+        ? `<span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#38BDF8]/15 text-[#7DD3FC] border border-[#38BDF8]/30 mono">TOP 1% DA CATEGORIA (P99)</span>`
+        : `<span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white/[0.08] text-zinc-200 mono">RECIBO OFICIAL</span>`;
 
       document.getElementById('modal-nota-body').innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3 pr-10">
-            <span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase bg-[#FB7185] text-[#0A0A0D] mono">${esc(critBadge)}</span>
+            ${tagTop1}
             <span class="text-xs mono text-zinc-400">${esc(nota.data || 'Data N/D')}</span>
           </div>
           <div class="bg-[#1A1A22] p-5 rounded-xl border border-white/[0.08] space-y-1.5">
@@ -1895,17 +1894,17 @@
             <div class="text-xs text-zinc-400 mono">CNPJ: ${esc(nota.cnpj || 'Não informado')}</div>
             <div class="text-xs font-semibold text-[#C4B5FD]">${esc(nota.rubrica || '')}</div>
           </div>
-          <div class="bg-[#F5DA55]/10 border border-[#F5DA55]/25 p-4 rounded-xl space-y-1.5">
-            <h4 class="text-xs font-extrabold text-[#F5DA55] uppercase">📊 Critério estatístico</h4>
-            <p class="text-xs text-zinc-200 leading-relaxed">
-              Este recibo de <strong class="mono">${fmtBRL(nota.valor)}</strong> equivale a <strong class="mono">${nota.multiplo || 1}x</strong> a mediana nacional de
-              <strong class="mono">${fmtBRL(nota.mediana || 0)}</strong> nesta mesma rubrica na <strong>${esc(regra.casa)}</strong>
-              (Z-Score: <span class="mono font-bold">${nota.z_score ?? 'N/D'}</span>).
+          <div class="bg-[#1A1A22] border border-white/[0.08] p-4 rounded-xl space-y-1.5">
+            <h4 class="text-xs font-extrabold text-zinc-100 uppercase">📊 Referência descritiva da categoria (${esc(regra.casa)})</h4>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+              Na <strong>${esc(regra.casa)}</strong>, a mediana dos recibos nesta rubrica em 2026 é de
+              <strong class="mono text-zinc-100">${fmtBRL(nota.mediana_rubrica || 0)}</strong>
+              (e 99% dos recibos ficam abaixo de <strong class="mono text-zinc-100">${fmtBRL(nota.p99_rubrica || 0)}</strong>).
             </p>
-            <p class="text-xs text-zinc-400">Sinalização puramente estatística — não indica irregularidade ou ilegalidade.</p>
+            <p class="text-xs text-zinc-400">Informação puramente descritiva — recibos mensais agrupados (como aluguel, comunicação ou contratos) naturalmente têm valores maiores que compras avulsas.</p>
           </div>
           <div class="bg-[#1A1A22] border border-white/[0.08] p-4 rounded-xl space-y-1.5">
-            <h4 class="text-xs font-extrabold text-zinc-100 uppercase">⚖️ Base legal (${esc(regra.casa)})</h4>
+            <h4 class="text-xs font-extrabold text-zinc-100 uppercase">⚖️ Regulamento aplicável (${esc(regra.casa)})</h4>
             <p class="text-xs text-[#34D399] mono font-semibold">${esc(regra.norma)}</p>
             <p class="text-xs text-zinc-300 leading-relaxed">${esc(regra.nota)}</p>
           </div>
@@ -2142,9 +2141,9 @@
               <li><strong>Auxílio-Moradia:</strong> nunca presumido — não atribuímos valores padrão sem registro oficial.</li>
             </ul>
           </div>
-          <div class="p-4 rounded-xl bg-[#F5DA55]/10 border border-[#F5DA55]/25 space-y-1.5">
-            <h4 class="font-bold text-[#F5DA55] uppercase text-xs">3. Atipicidade Estatística ≠ Irregularidade</h4>
-            <p>Uma nota fiscal é sinalizada exclusivamente quando atinge <strong class="mono">Z-Score ≥ 3.0</strong> na distribuição daquela rubrica na mesma Casa <strong>OU</strong> valor <strong class="mono">≥ 5x a mediana</strong> (mínimo R$ 2.000). A sinalização aponta apenas afastamento estatístico e não constitui acusação de ilegalidade.</p>
+          <div class="p-4 rounded-xl bg-[#38BDF8]/10 border border-[#38BDF8]/25 space-y-1.5">
+            <h4 class="font-bold text-[#7DD3FC] uppercase text-xs">3. Caráter Exclusivamente Informacional (Sem Juízo de Valor)</h4>
+            <p>Esta plataforma organiza e soma dados públicos abertos sem classificar qualquer despesa como irregular, suspeita ou atípica. A seção <strong>Maiores Recibos</strong> apenas ordena pagamentos individuais por valor nominal, exibindo como contexto a mediana e o percentil 99 (Top 1%) daquela categoria na respectiva Casa — lembrando que contratos mensais agrupados (ex.: aluguel de escritório ou comunicação) naturalmente têm valor superior a compras avulsas.</p>
           </div>
           <div class="p-4 rounded-xl bg-[#1A1A22] border border-white/[0.08] space-y-1.5">
             <h4 class="font-bold text-zinc-100 uppercase text-xs">4. Janela de 90 dias &amp; Retificação</h4>
