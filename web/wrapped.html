@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legislativo Wrapped 2026 • Dados Abertos da Câmara e do Senado</title>
-  <meta name="description" content="Painel interativo e retrospectiva 100% informacional da cota parlamentar (CEAP/CEAPS), gabinetes, fornecedores e projetos de lei da Câmara dos Deputados e do Senado Federal." />
+  <title>Gastos do Legislativo • Dados Abertos da Câmara e do Senado (2026)</title>
+  <meta name="description" content="Painel interativo 100% informacional dos gastos da cota parlamentar (CEAP/CEAPS), gabinetes, fornecedores e projetos de lei da Câmara dos Deputados e do Senado Federal." />
 
   <!-- Open Graph / Compartilhamento Social -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://legislativo-wrapped-web.vercel.app/wrapped.html" />
-  <meta property="og:title" content="Legislativo Wrapped 2026 • Dados Abertos do Congresso" />
-  <meta property="og:description" content="Consulte os valores reembolsados pela cota parlamentar em 2026, principais fornecedores, maiores recibos oficiais e projetos de lei." />
+  <meta property="og:url" content="https://legislativo-wrapped-web.vercel.app/" />
+  <meta property="og:title" content="Gastos do Legislativo • Retrospectiva 2026" />
+  <meta property="og:description" content="Consulte os valores reembolsados pela cota parlamentar em 2026, principais fornecedores, maiores recibos oficiais e projetos de lei. @gastoslegislativo" />
   <meta property="og:image" content="https://legislativo-wrapped-web.vercel.app/og-cover.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Legislativo Wrapped 2026" />
-  <meta name="twitter:description" content="Consulta aberta da Cota Parlamentar e Projetos de Lei (Câmara + Senado)." />
+  <meta name="twitter:title" content="Gastos do Legislativo • 2026" />
+  <meta name="twitter:description" content="Consulta aberta da Cota Parlamentar e Projetos de Lei (Câmara + Senado). @gastoslegislativo" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -122,11 +122,11 @@
     <div class="max-w-6xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">
       <a href="#topo" class="flex items-center gap-2.5 min-w-0 group">
         <div class="w-8 h-8 rounded-lg bg-[#34D399] flex items-center justify-center text-[#0A0A0D] font-extrabold text-sm tracking-tight shrink-0">
-          LW
+          GL
         </div>
         <div class="flex flex-col min-w-0">
-          <span class="text-xs font-extrabold tracking-wider text-zinc-100 uppercase truncate" id="nav-brand-title">Legislativo Wrapped 2026</span>
-          <span class="text-[11px] text-zinc-400 truncate hidden sm:block">Câmara dos Deputados &amp; Senado Federal</span>
+          <span class="text-xs font-extrabold tracking-wider text-zinc-100 uppercase truncate" id="nav-brand-title">Gastos do Legislativo</span>
+          <span class="text-[11px] text-zinc-400 truncate hidden sm:block">@gastoslegislativo • Câmara &amp; Senado</span>
         </div>
       </a>
 
@@ -347,16 +347,20 @@
 
     <!-- Rodapé -->
     <footer class="pt-8 border-t border-white/[0.08] text-center text-xs text-zinc-400 space-y-2.5 pb-12">
-      <p class="font-bold text-zinc-200">LEGISLATIVO WRAPPED • PROJETO CÍVICO INDEPENDENTE DE DADOS ABERTOS</p>
+      <p class="font-bold text-zinc-200">GASTOS DO LEGISLATIVO • PROJETO CÍVICO INDEPENDENTE DE DADOS ABERTOS</p>
       <p id="footer-meta-line" class="text-zinc-400">Consolidação Descritiva e Informacional • Dados Oficiais da Câmara dos Deputados e do Senado Federal</p>
-      <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
-        <button onclick="openMetodologiaModal()" class="text-[#34D399] hover:underline font-semibold cursor-pointer">Metodologia, Fontes &amp; Retificação</button>
+      <div class="flex flex-wrap items-center justify-center gap-3.5 pt-1">
+        <a href="https://www.instagram.com/gastoslegislativo/" target="_blank" rel="noopener" class="text-[#34D399] hover:underline font-semibold">Instagram @gastoslegislativo ↗</a>
         <span class="text-zinc-600">•</span>
-        <a href="https://github.com/henriquemartiny-byte/Legislativo-Wrapped/issues/new" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Canal de Retificação (GitHub) ↗</a>
+        <a href="https://www.tiktok.com/@gastoslegislativo" target="_blank" rel="noopener" class="text-[#34D399] hover:underline font-semibold">TikTok @gastoslegislativo ↗</a>
         <span class="text-zinc-600">•</span>
-        <a href="https://dadosabertos.camara.leg.br/" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Dados Abertos Câmara ↗</a>
+        <button onclick="openMetodologiaModal()" class="text-zinc-200 hover:text-[#34D399] hover:underline font-semibold cursor-pointer">Metodologia &amp; Fontes</button>
         <span class="text-zinc-600">•</span>
-        <a href="https://www12.senado.leg.br/dados-abertos" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Dados Abertos Senado ↗</a>
+        <a href="https://github.com/henriquemartiny-byte/Legislativo-Wrapped/issues/new" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Canal de Retificação ↗</a>
+        <span class="text-zinc-600">•</span>
+        <a href="https://dadosabertos.camara.leg.br/" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Câmara ↗</a>
+        <span class="text-zinc-600">•</span>
+        <a href="https://www12.senado.leg.br/dados-abertos" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white underline underline-offset-2">Senado ↗</a>
       </div>
     </footer>
 
@@ -539,7 +543,7 @@
       syncUrlParams();
       const shareUrl = window.location.href;
       if (navigator.share) {
-        navigator.share({ title: document.title, text: `Legislativo Wrapped • ${currentScopeTitle}`, url: shareUrl }).catch(() => {});
+        navigator.share({ title: document.title, text: `Gastos do Legislativo • ${currentScopeTitle}`, url: shareUrl }).catch(() => {});
       } else {
         navigator.clipboard.writeText(shareUrl)
           .then(() => showToast('Link do recorte copiado!'))
@@ -589,8 +593,8 @@
     function applyMeta() {
       const m = DATA.meta || {};
       const ano = m.ano || 2026;
-      document.title = `Legislativo Wrapped ${ano} • Dados Abertos da Câmara e do Senado`;
-      document.getElementById('nav-brand-title').textContent = `Legislativo Wrapped ${ano}`;
+      document.title = `Gastos do Legislativo • Dados Abertos da Câmara e do Senado (${ano})`;
+      document.getElementById('nav-brand-title').textContent = `Gastos do Legislativo • ${ano}`;
       document.getElementById('hero-year').textContent = String(ano);
       document.getElementById('hero-date-pill').textContent = `EXERCÍCIO ${ano} • ATUALIZADO EM ${m.gerado_em_br || ''}`;
       document.getElementById('cutoff-banner-text').textContent =
@@ -1417,7 +1421,7 @@
       url.searchParams.set('p', currentStoryParl.key);
       if (navigator.share) {
         navigator.share({
-          title: `${currentStoryParl.nome} • Legislativo Wrapped ${DATA.meta?.ano || 2026}`,
+          title: `${currentStoryParl.nome} • Gastos do Legislativo ${DATA.meta?.ano || 2026}`,
           text: `Confira os gastos e projetos de ${currentStoryParl.nome} (${currentStoryParl.partido}/${currentStoryParl.uf}):`,
           url: url.toString(),
         }).catch(() => {});
@@ -1670,7 +1674,7 @@
 
       ctx.fillStyle = fg;
       ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`LEGISLATIVO WRAPPED ${ano}`, 100, 145);
+      ctx.fillText(`GASTOS DO LEGISLATIVO • ${ano}`, 100, 145);
       ctx.font = '700 26px "JetBrains Mono", monospace';
       ctx.globalAlpha = 0.72;
       ctx.fillText(`SLIDE ${currentStoryStep}/5 • ${p.casa.toUpperCase()}`, 100, 190);
@@ -1815,11 +1819,11 @@
       ctx.font = '700 24px "JetBrains Mono", monospace';
       ctx.fillText(`FONTE: DADOS ABERTOS ${p.casa.toUpperCase()} • ${(DATA.meta?.gerado_em_br || '').toUpperCase()}`, 100, H - 145);
       ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Dados públicos abertos (caráter exclusivamente informativo) • legislativo-wrapped-web.vercel.app', 100, H - 102);
+      ctx.fillText('@gastoslegislativo • Dados públicos abertos (caráter informativo) • legislativo-wrapped-web.vercel.app', 100, H - 102);
       ctx.globalAlpha = 1;
 
       const link = document.createElement('a');
-      link.download = `legislativo-wrapped-${ano}-${p.key}-slide-${currentStoryStep}.png`;
+      link.download = `gastos-legislativo-${ano}-${p.key}-slide-${currentStoryStep}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       showToast(`Card 9:16 (Slide ${currentStoryStep}) baixado!`);
